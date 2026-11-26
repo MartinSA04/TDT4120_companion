@@ -2,11 +2,615 @@
 order: 14
 num: "13"
 title: NP-kompletthet
-summary: "Klassene P og NP, polynomiske reduksjoner, og hva det vil si at et problem er NP-komplett. Modulen er under arbeid."
+summary: "Hva det betyr at et problem er NP-komplett: størrelsen på en instans i bits, klassene P, NP og co-NP, reduksjoner som viser at ett problem er minst like vanskelig som et annet, NP-harde og NP-komplette problemer, hvorfor CIRCUIT-SAT er NP-komplett og hvordan søk, optimering og beslutning henger sammen."
 importance: core
+tag: "Uke 46"
 part: "Del 5: Kompleksitet"
+updated: 2026-11-13
 ---
 
-<Callout type="note" title="Under arbeid">
-Denne modulen er ikke skrevet ennå.
+<LearningGoals>
+
+- Mål størrelsen på en instans i bits, og forklar hvorfor kodingen må være rimelig.
+- Skill mellom abstrakte og konkrete problemer, og se et beslutningsproblem som et formelt språk.
+- Forklar definisjonene av P, NP og co-NP, og vis at et problem er i NP med en <Term name="Verifikasjonsalgoritme">verifikasjonsalgoritme</Term>.
+- Skriv en Karp-reduksjon som en funksjon mellom språk, og bruk den til å vise at ett problem er minst like vanskelig som et annet.
+- Forklar hva det betyr at et problem er <Term name="NP-hardt">NP-hardt</Term> og <Term name="NP-komplett">NP-komplett</Term>, og hva som følger hvis ett NP-komplett problem kan løses i polynomisk tid.
+- Forklar ideen i beviset for at <Term name="CIRCUIT-SAT">CIRCUIT-SAT</Term> er NP-komplett.
+- Reduser begge veier mellom optimering og terskling, og mellom søk og beslutning.
+
+</LearningGoals>
+
+I et nyrebytteprogram har hver pasient med seg en giver som vil gi en nyre, men som ikke passer
+til pasienten sin. Når en giver uten egen pasient melder seg, kan programmet starte en kjede:
+giveren gir til en pasient, og giveren som fulgte med den pasienten, gir til den neste. Slik
+fortsetter kjeden, og jo lengre den er, jo flere får en nyre. La den nye giveren og hvert par være
+noder, med en kant fra $a$ til $b$ når giveren i $a$ passer til pasienten i $b$. Da er den lengste
+kjeden den lengste <Term name="Enkel sti">enkle stien</Term> som starter i den nye giveren.
+
+Ingen kjent algoritme finner den lengste enkle stien i polynomisk tid. Ingen har heller bevist at en
+slik algoritme ikke finnes, men de fleste forskere tror at den ikke finnes, fordi problemet er
+NP-hardt. En polynomisk algoritme for det ville gi en polynomisk algoritme for hvert problem i en
+stor klasse, NP, og i den klassen er det tusenvis av problemer som ingen har klart å løse i
+polynomisk tid.
+
+## Hvor stor en instans er
+
+Knapsack′ løser det <Term name="Det binære ryggsekkproblemet">binære ryggsekkproblemet</Term>
+med $n$ gjenstander og kapasitet $W$ på $\Theta(nW)$ tid, men den er ikke en polynomisk algoritme.
+Kjøretiden er <Term name="Pseudopolynomisk kjøretid">pseudopolynomisk</Term>. Om et problem kan
+løses i polynomisk tid, avgjøres av kjøretiden som funksjon av antall bits det tar å skrive ned
+instansen, og $W$ tar bare omtrent $\lg W$ bits.
+
+Hvor mange bits instansen tar, avhenger av hvordan den skrives. Skrev du $W$ i entallssystemet, som
+$W$ enere etter hverandre, ville instansen vært minst $W$ bits lang, og $\Theta(nW)$ ville vært
+polynomisk i størrelsen på instansen. Algoritmen ville ikke blitt raskere. Det er instansen som
+ville blitt eksponentielt lengre.
+
+En <Term name="Koding">koding</Term> er en regel som gjør hver instans om til en bitstreng. En
+rimelig koding skriver tall i totallssystemet eller et annet tallsystem med grunntall minst 2, og
+grafer som nabomatrise eller nabolister. Grafen med tre noder der 1–2 og 2–3 er kanter, har en
+nabomatrise med radene 010, 101 og 010, og som bitstreng blir den 010101010. Mellom to rimelige
+kodinger kan du oversette i polynomisk tid, så et problem som kan løses i polynomisk tid med den
+ene, kan det med den andre også. Entallssystemet er ikke rimelig, fordi et tall der tar
+eksponentielt mer plass enn i totallssystemet.
+
+Et problem er en relasjon mellom instanser og riktige svar. Når instansene er grafer, tall og
+lister, er problemet abstrakt. Med en koding blir det et
+<Term name="Konkret problem">konkret problem</Term>, der instansene og svarene er bitstrenger, og
+for et problem om grafer er 010101010 da en instans. Fordi alle rimelige kodinger gir samme svar på
+om noe kan løses i polynomisk tid, kan du snakke om det abstrakte problemet og la kodingen være
+underforstått.
+
+Et konkret <Term name="Beslutningsproblem">beslutningsproblem</Term> er bestemt av hvilke
+bitstrenger som har svaret ja. La $\{0, 1\}^*$ være mengden av alle endelige bitstrenger. En
+mengde $L \subseteq \{0, 1\}^*$ kalles et <Term name="Formelt språk">formelt språk</Term>, og
+beslutningsproblemet er språket av ja-instanser. En bitstreng som ikke koder noen instans, regnes
+som et nei. En algoritme $A$ avgjør $L$ når $A(x) = 1$ for hver $x \in L$ og $A(x) = 0$ for hver
+annen bitstreng $x$.
+
+<Callout title="Størrelse i bits">
+Polynomisk tid betyr polynomisk i antall bits i en rimelig koding av instansen, med tall i
+totallssystemet. Et konkret beslutningsproblem er et formelt språk: mengden av bitstrenger der
+svaret er ja.
 </Callout>
+
+<Quiz
+  question={"Et program avgjør om et heltall $N > 1$ er et primtall ved å prøve hvert tall fra 2 til $\\sqrt{N}$ som faktor. Det bruker $\\Theta(\\sqrt N)$ divisjoner, og hver tar konstant tid. Har programmet polynomisk kjøretid?"}
+  options={[
+    "Ja, fordi $\\sqrt N$ vokser saktere enn $N$",
+    "Nei, fordi $\\sqrt N$ er eksponentielt i antall bits i $N$",
+    "Ja, fordi hver divisjon tar konstant tid",
+    "Bare hvis $N$ er skrevet i titallssystemet",
+  ]}
+  answer={1}
+  explanation={"Instansen er tallet $N$, og med en rimelig koding tar det $m \\approx \\lg N$ bits. Da er $\\sqrt N = 2^{m/2}$, som vokser eksponentielt med $m$. At $\\sqrt N$ er mindre enn $N$, hjelper ikke når både $N$ og $\\sqrt N$ er eksponentielle i $m$. Titallssystemet endrer ingenting, fordi det tar omtrent $m / 3{,}3$ siffer, og det er bare en konstant faktor. Primtall kan likevel avgjøres i polynomisk tid, men med en helt annen algoritme."}
+/>
+
+Delsumproblemet, SUBSET-SUM, spør om noen av tallene i en mengde $S$ av positive heltall har
+summen $t$.
+
+<Example label="Eksamensoppgave" title="Delsum i entallssystemet">
+<ExamRef id="2022-des" task="19" />
+
+Hvordan kan vi løse delsumproblemet (the subset-sum problem) i polynomisk tid hvis den ønskede
+delsummen (target) er oppgitt i entallssystemet? I entallssystemet representeres $k$ som en streng
+$111 \cdots 1$ av lengde $k$.
+
+<Solution>
+Gjør hvert tall $s \in S$ til en gjenstand med vekt og verdi $s$, og sett kapasiteten til $W = t$.
+Totalverdien er da lik totalvekten, så den beste verdien er $t$ nøyaktig når noen av tallene har
+summen $t$. Kjør Knapsack′, og svar ja hvis og bare hvis den beste verdien er $t$.
+
+Knapsack′ bruker $\Theta(|S|\,t)$ tid. Med $t$ i entallssystemet er instansen minst $|S| + t$
+bits lang, så kjøretiden er høyst kvadratisk i størrelsen på instansen, og altså polynomisk.
+
+<Answer>Løs det som det binære ryggsekkproblemet med vekt lik verdi og kapasitet $t$, og svar ja
+når ryggsekken kan fylles nøyaktig. $\Theta(|S|\,t)$ er polynomisk når $t$ alene tar $t$ bits.</Answer>
+</Solution>
+</Example>
+
+## P og NP
+
+P, NP og reduksjonene mellom dem er definert for beslutningsproblemer, som er enklest å
+sammenligne. Klassen <Term name="P">P</Term> er beslutningsproblemene som kan løses i polynomisk
+tid, altså språkene som en algoritme avgjør på $O(n^c)$ tid for en konstant $c$, der $n$ er antall
+bits i instansen.
+
+En <Term name="Hamilton-sykel">Hamilton-sykel</Term> i en urettet graf er en sykel som går gjennom
+hver node nøyaktig én gang. Beslutningsproblemet HAM-CYCLE spør om en graf har en, og ingen kjent
+algoritme avgjør det i polynomisk tid. Simuleringen under har to grafer. Trykk på en node for å
+starte en sti, og så på de markerte naboene, til stien er innom alle nodene og kan lukkes.
+
+<Simulation
+  src="/sims/hamilton.js"
+  host="dom"
+  title="Finn en Hamilton-sykel"
+  height={400}
+  caption="En urettet graf med nummererte noder. Stien du bygger, er rød, og noden den ender i, har en hel ring. En stiplet ring og en stiplet kant markerer nodene stien kan gå til. En lukket Hamilton-sykel er grønn."
+/>
+
+Finn en Hamilton-sykel i graf 1. Når sykelen er funnet, kan hvem som helst sjekke den: hver node står én gang, og
+hvert par av naboer i rekkefølgen er en kant, også den siste og den første. Det er én kontroll per
+node og én per kant. Sykelen er et <Term name="Sertifikat">sertifikat</Term> for at svaret er ja.
+
+Velg graf 2. Hvert forsøk stopper, enten i en node der alle naboene allerede er på stien, eller med
+alle ti nodene på stien og ingen kant tilbake til start. Graf 2 har ingen Hamilton-sykel, så det
+finnes ingen sykel å vise fram. Et forsøk som stopper, utelukker ikke at et annet lykkes. For nei-svar på HAM-CYCLE kjenner ingen noe sertifikat som kan sjekkes i
+polynomisk tid.
+
+En <Term name="Verifikasjonsalgoritme">verifikasjonsalgoritme</Term> $A(x, y)$ tar to
+bitstrenger: en instans $x$ og et sertifikat $y$. Den svarer 1 når $y$ viser at svaret på $x$ er ja.
+For HAM-CYCLE er $y$ nodene i rekkefølge, og $A$ gjør kontrollene over.
+
+<Statement kind="definition" name="Klassen NP">
+Et språk $L$ er i NP hvis det finnes en verifikasjonsalgoritme $A$ med polynomisk kjøretid og en
+konstant $c$ slik at $x \in L$ hvis og bare hvis det finnes et sertifikat $y$ med
+$|y| = O(|x|^c)$ og $A(x, y) = 1$.
+</Statement>
+
+Definisjonen krever at hver ja-instans har minst ett sertifikat som $A$ godtar, og at ingen
+nei-instans har noe sertifikat som $A$ godtar, så $A$ kan ikke lures. Sertifikatet må være polynomisk langt, ellers kunne $A$
+bruke eksponentielt lang tid bare på å lese det. HAM-CYCLE er i NP, fordi sykelen har én node per
+node i grafen og kontrollene tar polynomisk tid.
+
+Klassen <Term name="co-NP">co-NP</Term> er språkene der nei-svarene har slike sertifikater. $L$ er i
+co-NP når komplementet $\overline{L}$, alle bitstrenger som ikke er i $L$, er i NP. Komplementet til
+HAM-CYCLE spør om en graf mangler en Hamilton-sykel, og ingen vet om det er i NP. Graf 2 viste at
+mislykkede forsøk ikke er noe sertifikat for det.
+
+Hvert problem i P er også i NP. En algoritme som avgjør $L$ i polynomisk tid, er en
+verifikasjonsalgoritme som ser bort fra $y$. Med svaret snudd avgjør den komplementet, så komplementet er
+også i P og dermed i NP. Altså er $L$ i co-NP, og P er en del av co-NP. Om P = NP og om NP = co-NP,
+er åpne spørsmål. Navnet NP står for «nondeterministic polynomial time». En maskin som kunne gjette et sertifikat og bare måtte sjekke
+det, ville løse hvert problem i NP i polynomisk tid. NP betyr altså ikke «ikke polynomisk».
+
+<Callout title="co-NP og P">
+I co-NP er det nei-svarene som har sertifikater av polynomisk lengde som kan sjekkes i polynomisk
+tid. P er en del av både NP og co-NP.
+</Callout>
+
+<Quiz
+  question={"Hvilke av disse beslutningsproblemene er kjent å være i NP?"}
+  options={[
+    "Har grafen $G$ en Hamilton-sykel?",
+    "Mangler grafen $G$ en Hamilton-sykel?",
+    "Finnes det en sti fra $u$ til $v$ med høyst $k$ kanter?",
+    "Har den korteste stien fra $u$ til $v$ nøyaktig $k$ kanter?",
+    "Har den lengste enkle stien fra $u$ til $v$ høyst $k$ kanter?",
+  ]}
+  answer={[0, 2, 3]}
+  explanation={"En Hamilton-sykel er et sertifikat for det første. Det tredje og det fjerde kan avgjøres med BFS i polynomisk tid, så de er i P og dermed i NP: verifikasjonsalgoritmen kan se bort fra sertifikatet og løse problemet selv. Det andre er komplementet til HAM-CYCLE, og ingen kjenner noe sertifikat for at en Hamilton-sykel mangler. Det femte er komplementet til å spørre om det finnes en enkel sti med minst $k + 1$ kanter. En lang sti beviser at svaret på det femte er nei, men ingen kjenner noe kort bevis for at det er ja. NP betyr ikke «vanskelig», så et problem som er lett, er også i NP."}
+/>
+
+## Fra Hamilton-sykel til lang sti
+
+Den lengste kjeden i nyrebyttet blir et beslutningsproblem når du spør etter en terskel.
+LONG-PATH spør om en graf $G$ har en enkel sti fra $u$ til $v$ med minst $k$ kanter. For enkelhets
+skyld er grafene her urettede. Nyrekjeden går i en rettet graf og kan slutte i hvilken som helst
+node, men det som følger, gjelder med små endringer for den også.
+LONG-PATH er i NP. Et sertifikat er stien som en liste ${p[1 : n]}$ av noder, og
+Verify-Long-Path sjekker det. Semikolonet skiller instansen fra sertifikatet:
+
+<CodeBlock
+  lang="text"
+  code={`Verify-Long-Path(G, u, v, k; p, n)
+1  if n - 1 < k
+2      return false
+3  if p[1] ≠ u or p[n] ≠ v
+4      return false
+5  for i = 1 to n - 1
+6      if (p[i], p[i + 1]) ∉ G.E
+7          return false
+8  if some vertex occurs twice in p
+9      return false
+10 return true`}
+/>
+
+Linje 8 sjekker at stien er enkel, med en boolsk tabell over nodene. Uten den ville en sti som går
+fram og tilbake over én kant, bestå for hvilken som helst $k$. Hver linje tar polynomisk tid i
+$n$ og størrelsen på grafen.
+
+For å vise at LONG-PATH er minst like vanskelig som HAM-CYCLE, reduserer du fra HAM-CYCLE til
+LONG-PATH: en algoritme for LONG-PATH skal gi en algoritme for HAM-CYCLE. Has-Ham-Cycle velger en
+node $u$, legger til en ny node $\underline u$ med de samme naboene som $u$, og spør om det finnes
+en enkel sti fra $u$ til $\underline u$ som er innom alle nodene:
+
+<CodeBlock
+  lang="text"
+  code={`Has-Ham-Cycle(G)
+1  choose some vertex u
+2  add a new vertex u̲
+3  for each vertex v in G.Adj[u]
+4      add the edge (u̲, v)
+5  k = |G.V| - 1
+6  return Has-Long-Path(G, u, u̲, k)`}
+/>
+
+Kall grafen med $\underline u$ for $G'$. $G'$ har én node mer enn $G$, så linje 5 setter $k$ lik
+antall noder i $G$. En enkel sti med $k$ kanter har $k + 1$ noder, så den går gjennom hver node i
+$G'$.
+
+Simuleringen under bygger $G'$ fra graf 1 i «Finn en Hamilton-sykel». Trykk på en node for å gjøre
+den til $u$, og kopien $\underline u$ skyves ut ved siden av den. Bygg så en sti fra $u$ til kopien.
+
+<Simulation
+  src="/sims/sykel-til-sti.js"
+  host="dom"
+  title="Fra sykel til sti"
+  height={400}
+  caption="Graf 1 fra simuleringen «Finn en Hamilton-sykel». Kopien $\underline u$ har stiplet ring og understreket nummer, og stien du bygger, er rød. En stiplet ring og en stiplet kant markerer nodene stien kan gå til, og en lukket Hamilton-sykel er grønn."
+/>
+
+Når stien når kopien etter å ha vært innom alle de andre nodene, har den 7 kanter, og kopien legges
+tilbake på $u$. Stiens siste kant, inn til $\underline u$, blir da kanten tilbake til $u$, og de
+samme sju kantene er en Hamilton-sykel i $G$. Trykk «Angre», og sykelen åpner seg igjen til stien i
+$G'$. Velg en annen $u$ med «Ny u». Sykelen går gjennom hver node, så hvilken som helst $u$ gir det
+samme. En sti som når kopien før alle nodene er med, har færre enn $k$ kanter og gir ikke svaret ja.
+
+Svarene er de samme begge veier. Har $G$ en Hamilton-sykel, starter den i $u$ og ender med en kant
+fra en nabo $w$ tilbake til $u$. I $G'$ finnes kanten fra $w$ til $\underline u$ også, så sykelen
+blir en enkel sti fra $u$ til $\underline u$ med $k$ kanter. Har $G'$ en slik sti, er den innom hver
+node, og noden før $\underline u$ er en nabo av $u$. Bytt ut $\underline u$ med $u$, og stien
+lukker seg til en Hamilton-sykel i $G$. Reduksjonen legger til én node og én kant per nabo av $u$,
+så den tar polynomisk tid.
+
+Has-Ham-Cycle er en Karp-reduksjon. Den regner ut en funksjon $f$ som gjør hver instans $x$ av
+HAM-CYCLE om til en instans $f(x)$ av LONG-PATH, og den kaller oraklet én gang til slutt. Skrevet med
+språk er kravet at $x \in \text{HAM-CYCLE}$ hvis og bare hvis $f(x) \in \text{LONG-PATH}$.
+
+Begge retningene trengs. Den ene sier at en ja-instans blir en ja-instans, den andre at en
+nei-instans blir en nei-instans. Dermed er $\text{HAM-CYCLE} \le_\text{P} \text{LONG-PATH}$. Hvis
+LONG-PATH kunne løses i polynomisk tid, kunne HAM-CYCLE det også, med algoritmen satt inn der
+oraklet står. LONG-PATH er altså minst like vanskelig som HAM-CYCLE, og det samme gjelder den lengste kjeden i
+nyrebyttet.
+
+<Callout title="Karp-reduksjon som funksjon">
+En Karp-reduksjon fra $L_1$ til $L_2$ er en funksjon $f$ som regnes ut i polynomisk tid, der
+$x \in L_1$ hvis og bare hvis $f(x) \in L_2$. Den viser at $L_2$ er minst like vanskelig som $L_1$.
+</Callout>
+
+## NP-harde og NP-komplette problemer
+
+En reduksjon sammenligner to problemer. Noen problemer er minst like vanskelige som hvert problem i
+NP på én gang.
+
+<Statement kind="definition" name="NP-hardt og NP-komplett">
+Et språk $Q$ er NP-hardt hvis $L \le_\text{P} Q$ med en Karp-reduksjon for hvert språk $L$ i NP. Et språk er NP-komplett
+hvis det er NP-hardt og selv er i NP. Klassen av NP-komplette språk kalles NPC.
+</Statement>
+
+En polynomisk algoritme for et NP-hardt problem ville vært en universalnøkkel som løser hvert
+problem i NP i polynomisk tid. Hvert problem i NP kan reduseres til det NP-harde problemet, og
+algoritmen settes inn der oraklet står. Det NP-harde problemet
+trenger ikke selv være i NP, og det kan være enda vanskeligere. De NP-komplette problemene er de
+vanskeligste problemene i NP.
+
+Simuleringen under viser klassene med noen problemer i hver, slik de fleste tror de henger sammen.
+Trykk på et problem for å anta at det kan løses i polynomisk tid.
+
+<Simulation
+  src="/sims/hvis-lett.js"
+  host="dom"
+  title="Hvis ett problem blir lett"
+  height={330}
+  caption="Klassene P, NP, NPC og de NP-harde problemene slik de fleste tror de henger sammen, med P ≠ NP. Hver liten boks med et navn er et beslutningsproblem, og en pil fra et problem til et annet er en reduksjon i polynomisk tid."
+/>
+
+Trykk på LONG-PATH. En pil går fra hvert av de andre problemene til LONG-PATH, én etter én, fordi
+hvert problem i NP kan reduseres til det. Med en polynomisk algoritme for LONG-PATH blir da alle
+problemene lette, og P vokser til den fyller hele NP. Det samme skjer med hvert av de fire problemene
+i NPC.
+
+Trykk «Tilbake» og så på korteste vei, og ingenting flytter seg, fordi problemet allerede er i P.
+Hvis P ≠ NP, finnes det også problemer i NP som verken er i P eller NPC, og de kalles
+NP-intermediate. Grafisomorfi spør om to grafer er like når du ser bort fra navnene på nodene, og
+mange tror at det problemet er NP-intermediate. Trykk på grafisomorfi, og bare det problemet
+flytter seg inn i P, fordi ingen kjenner en reduksjon fra et NP-komplett problem til det.
+
+<Statement kind="theorem" name="NP-komplette problemer og P">
+Hvis ett NP-komplett problem kan løses i polynomisk tid, er P = NP. Hvis ett problem i NP ikke kan
+løses i polynomisk tid, kan ingen NP-komplette problemer det.
+</Statement>
+
+Den andre setningen er den første snudd. Ingen har funnet en polynomisk algoritme for noe
+NP-komplett problem, og de fleste tror at P ≠ NP, som i bildet simuleringen starter med. Da har NPC
+og P ingen problemer felles.
+
+Det trengs ikke en reduksjon fra hvert problem i NP for å vise at et nytt problem $Q$ er
+NP-komplett. Det er nok at $Q$ er i NP, og at et problem $L'$ som er kjent NP-komplett, kan
+reduseres til $Q$. Reduksjonen går fra det kjente problemet til ditt.
+
+Det virker fordi reduksjoner kan settes etter hverandre. Hvert språk $L$ i NP har en
+Karp-reduksjon $g$ til $L'$, og $L'$ har en Karp-reduksjon $f$ til $Q$. Da er
+
+$$
+x \in L \iff g(x) \in L' \iff f(g(x)) \in Q,
+$$
+
+så $f(g(x))$ har samme svar som $x$. Instansen $g(x)$ er ikke større enn tiden det tok å skrive
+den, altså polynomisk, så $f$ bruker polynomisk tid på den også. Dermed er $L \le_\text{P} Q$ for
+hvert $L$ i NP, og $Q$ er NP-hardt.
+
+For LONG-PATH er begge delene på plass. Verify-Long-Path viser at LONG-PATH er i NP, og
+Has-Ham-Cycle er reduksjonen fra HAM-CYCLE. HAM-CYCLE er NP-komplett, så LONG-PATH er det også.
+
+<Callout title="Bevis for NP-kompletthet">
+Vis at problemet er i NP, og reduser et kjent NP-komplett problem til det i polynomisk tid.
+</Callout>
+
+<Quiz
+  question={"Noen finner en algoritme som løser LONG-PATH på $O(n^4)$ tid. Hva følger av det?"}
+  options={[
+    "P = NP",
+    "HAM-CYCLE kan løses i polynomisk tid, men ikke noe mer følger",
+    "Alle NP-harde problemer kan løses i polynomisk tid",
+    "Ingenting om andre problemer, fordi reduksjonen går fra HAM-CYCLE til LONG-PATH",
+  ]}
+  answer={0}
+  explanation={"LONG-PATH er NP-komplett, så hvert problem i NP kan reduseres til det i polynomisk tid, via HAM-CYCLE. Med algoritmen satt inn der oraklet står, kan da hvert problem i NP løses i polynomisk tid, og P = NP. HAM-CYCLE er bare ett av problemene som blir lette. Et NP-hardt problem utenfor NP kan være vanskeligere enn alt i NP, så for dem følger ingenting. Retningen fra HAM-CYCLE til LONG-PATH er nettopp den som gjør at en algoritme for LONG-PATH gir algoritmer for andre problemer."}
+/>
+
+## CIRCUIT-SAT
+
+Fremgangsmåten over trenger et problem som allerede er kjent NP-komplett, så minst ett problem må
+vises NP-komplett direkte fra definisjonen, med en reduksjon fra hvert problem i NP. CIRCUIT-SAT kan
+vises slik.
+
+En <Term name="Logisk krets">logisk krets</Term> er bygget av porter. En OG-port ($\wedge$) gir 1
+når begge inngangene er 1, en ELLER-port ($\vee$) gir 1 når minst én av dem er 1, og en IKKE-port
+($\neg$) snur verdien. Ledninger går fra innverdiene og portene til andre porter, og en ledning kan
+dele seg og gå til flere porter. Ledningene går aldri i ring, så kretsen er en DAG med portene som
+noder. CIRCUIT-SAT spør om en slik krets kan oppfylles: om det finnes innverdier som gir utverdi 1.
+
+Kretsen i simuleringen under har tre innverdier, $x_1$, $x_2$ og $x_3$, og én utverdi. Trykk på en
+innverdi for å snu den, og finn innverdiene som gir utverdi 1.
+
+<Simulation
+  src="/sims/krets.js"
+  host="dom"
+  title="Kan kretsen gi 1?"
+  height={300}
+  caption="En logisk krets med tre innverdier til venstre og utverdien til høyre. En ledning med verdien 1 er heltrukken og blågrønn, en med 0 er stiplet, og verdien står ved ledningen. Rutene under kretsen er de åtte måtene å velge innverdiene på, med $x_1$, $x_2$ og $x_3$ i den rekkefølgen. En rute du har prøvd, er grå, eller grønn hvis utverdien ble 1."
+/>
+
+Krets 1 gir utverdi 1 for innverdiene 1, 0 og 1, og bare for dem. Når du snur en innverdi, regnes
+portene ut i <Term name="Topologisk sortering">topologisk rekkefølge</Term>: en port regnes ut når
+inngangene til den er klare. Å regne ut portene slik og sjekke at utverdien blir 1, er
+verifikasjonsalgoritmen for CIRCUIT-SAT, med innverdiene som sertifikat. Den bruker ett steg per port
+og ledning, altså polynomisk tid i størrelsen på kretsen,
+og CIRCUIT-SAT er derfor i NP.
+
+Velg krets 2, der ELLER-porten er byttet med en OG-port, og prøv innverdier til alle de åtte rutene
+er fylt. Ingen av innverdiene gir 1, så krets 2 kan ikke oppfylles. Med $k$ innverdier er det $2^k$
+måter å velge dem på, og ingen kjent algoritme avgjør CIRCUIT-SAT i polynomisk tid.
+
+Hvert problem i NP kan reduseres til CIRCUIT-SAT, fordi en datamaskin selv er en krets. Ta et lite
+eksempel. Et tall $x$ er sammensatt når det er et produkt av to heltall større enn 1, og et sertifikat
+er en faktor $y$. Tallene 1 og $x$ går opp i alle $x$, så de viser ingenting, og $y$ må ligge mellom
+dem. En verifikasjonsalgoritme $A$ deler $x$ på $y$ slik du deler for hånd, bare i totallssystemet.
+Den bruker ett steg per bit i $x$, og i hvert steg trekker den en forskjøvet kopi av $y$ fra resten
+$r$ når det går, så $A$ bruker polynomisk tid. Til slutt svarer den 1 når resten er 0 og
+$1 < y < x$.
+
+Simuleringen under viser minnet til datamaskinen som kjører $A$, som en rad med bits etter hvert
+steg. Feltet $s$ teller stegene, og $r$ er arbeidsminnet, som starter som $x$. Maskinvaren som gjør
+ett steg, er en logisk krets $M$. Den regner ut hver rad fra raden over, og den samme $M$ gjør alle
+stegene, fordi den leser i $s$ hvor langt $y$ skal forskyves. Bitene for $s$, $x$ og $r$ i den
+øverste raden er låst, og bitene for $y$ er kretsens eneste innverdier. Trykk på den midterste
+biten i $y$, så $y = 2$.
+
+<Simulation
+  src="/sims/maskin.js"
+  host="dom"
+  title="Verifikasjonen som krets"
+  height={300}
+  caption="Minnet til en datamaskin som kjører verifikasjonsalgoritmen, én rad per steg. En bit 1 er blågrønn, tallet til høyre er $r$, og hvert bånd $M$ er en kopi av den samme kretsen. Rutene nederst er de åtte verdiene av $y$, grå når du har prøvd verdien, eller grønne når utverdien ble 1."
+/>
+
+Med $x = 6$ og $y = 2$ blir resten 0, og kretsen «sjekk» setter utverdien til 1. Kopiene av $M$ og
+«sjekk» er til sammen én krets fra innverdiene i $y$ til utverdien, og spørsmålet om den kretsen kan
+gi 1, er spørsmålet om 6 er sammensatt. Velg $x = 7$. Det er en ny krets, med andre låste biter.
+Prøv alle de åtte verdiene av $y$. Ingen av dem gir 1, fordi 7 er et primtall. Reduksjonen selv
+prøver ingen $y$, den bygger bare kretsen.
+
+Det samme virker for hvert språk $L$ i NP. La $A$ være en verifikasjonsalgoritme for $L$ som bruker
+$T(n)$ steg på en instans $x$ med $n$ bits og et sertifikat $y$ av polynomisk lengde. Reduksjonen
+bygger kretsen for den gitte $x$, med $T(n)$ kopier av $M$. Bitene for $x$ og arbeidsminnet låses
+til verdiene de har når $A$ starter, og det gjør også bitene for programmet, som i simuleringen er
+bygget inn i $M$. Bare bitene for $y$ er innverdier, og utverdien er biten der $A$ skriver svaret.
+Kretsen kan da oppfylles hvis og bare hvis det finnes en $y$ med $A(x, y) = 1$, og det er nøyaktig
+når $x \in L$.
+
+Kretsen er polynomisk stor. $T(n)$ er polynomisk, fordi $A$ bruker polynomisk tid. På $T(n)$ steg
+rekker $A$ bare å bruke polynomisk mye minne, så hver rad og hver kopi av $M$ er polynomisk stor, og
+reduksjonen bygger de $T(n)$ kopiene i polynomisk tid.
+
+<Statement kind="theorem" name="CIRCUIT-SAT er NP-komplett">
+CIRCUIT-SAT er i NP, og hvert språk i NP kan reduseres til CIRCUIT-SAT i polynomisk tid.
+</Statement>
+
+Fra CIRCUIT-SAT går en kjede av reduksjoner, via logiske formler, til CLIQUE og HAM-CYCLE, og hvert
+ledd viser at det neste problemet er NP-komplett. Derfra viste reduksjonen Has-Ham-Cycle at også
+LONG-PATH er det.
+
+<Example label="Eksamensoppgave" title="Hva er input til kretsen?">
+<ExamRef id="2023-aug-kont" task="18" />
+
+I beviset for at CIRCUIT-SAT er NP-komplett konstrueres en logisk krets som simulerer en
+datamaskin som utfører en verifikasjonsalgoritme. Hva er input for denne kretsen?
+
+Her trenger du ikke beskrive konstante «inputs», bare dem man står fritt til å settet til 0 eller 1
+for å løse oppfyllbarhetsproblemet. Du kan svare svært kort.
+
+<Solution>
+Bitene for programmet, instansen $x$ og arbeidsminnet er låst. Innverdiene er bitene for
+sertifikatet $y$. Kretsen kan oppfylles nøyaktig når noen $y$ gir $A(x, y) = 1$.
+
+<Answer>Sertifikatet $y$.</Answer>
+</Solution>
+</Example>
+
+<Callout title="Hvorfor CIRCUIT-SAT er NP-komplett">
+CIRCUIT-SAT er NP-komplett fordi kjøringen av en verifikasjonsalgoritme kan bygges som en logisk krets
+med instansen låst og sertifikatet som innverdier.
+</Callout>
+
+## Søk, optimering og beslutning
+
+Nyrebyttet trenger selve kjeden, ikke bare et ja eller nei. Å finne den lengste kjeden er et
+<Term name="Optimeringsproblem">optimeringsproblem</Term>. Å avgjøre om det finnes en kjede med
+minst $k$ transplantasjoner er det tilhørende
+<Term name="Tersklingsproblem">tersklingsproblemet</Term>. Det er et beslutningsproblem, men det
+kan også stilles som et søkeproblem: finn en kjede med minst $k$ transplantasjoner. Problemene kan reduseres
+til hverandre i polynomisk tid.
+
+Tersklingsproblemet kan reduseres til optimeringsproblemet. Finn den beste løsningen, og sammenlign
+den med terskelen. For korteste stier, som BFS finner, er det to linjer:
+
+<CodeBlock
+  lang="text"
+  code={`Has-Short-Path(G, u, v, k)
+1  BFS(G, u)
+2  return v.d ≤ k`}
+/>
+
+For den lengste kjeden sammenligner du lengden på den lengste kjeden med $k$ på samme måte.
+
+Optimeringsproblemet kan også reduseres til tersklingsproblemet, med flere spørsmål.
+Longest-Path-Length finner lengden på den lengste enkle stien fra $u$ til $v$ med et orakel for
+LONG-PATH, ved binærsøk over de mulige lengdene:
+
+<CodeBlock
+  lang="text"
+  code={`Longest-Path-Length(G, u, v)
+1  if not Has-Long-Path(G, u, v, 0)      // orakel
+2      return nil
+3  lo, hi = 0, |G.V| - 1
+4  while lo < hi
+5      k = ⌈(lo + hi)/2⌉
+6      if Has-Long-Path(G, u, v, k)       // orakel
+7          lo = k
+8      else hi = k - 1
+9  return lo`}
+/>
+
+Hele tiden finnes det en sti med minst `lo` kanter, og ingen med flere enn `hi`. Hvert kall halverer
+intervallet, så oraklet kalles omtrent $\lg |V|$ ganger. Her er lengden et antall kanter, så selv å
+prøve hver $k$ ville tatt polynomisk mange kall. Binærsøket betyr noe når lengdene er tall i
+instansen. Er den største kantvekten $w_\text{maks}$, er den lengste stien høyst
+$(|V| - 1)\,w_\text{maks}$ lang. Binærsøket trenger da omtrent like mange kall som det tallet har
+bits, mens å prøve hver verdi ville tatt eksponentielt mange.
+
+Når lengden er kjent, gjenstår selve stien, og det er et
+<Term name="Søkeproblem">søkeproblem</Term>. Et orakel som bare svarer ja eller nei, er nok også
+der, og fremgangsmåten er lettest å se for en Hamilton-sykel. Find-Ham-Cycle finner en
+Hamilton-sykel med et orakel for HAM-CYCLE. Den prøver å fjerne én kant om gangen, og lar kanten
+være borte når grafen uten den fortsatt har en Hamilton-sykel.
+
+<CodeBlock
+  id="finn-hamilton-sykel"
+  lang="text"
+  code={`Find-Ham-Cycle(G)
+1  if not Has-Ham-Cycle(G)          // orakel
+2      return nil
+3  for each edge e in G.E
+4      if Has-Ham-Cycle(G − e)      // orakel
+5          G = G − e
+6  return G.E`}
+/>
+
+<Stepper
+  src="/steppers/finn-hamilton-sykel.js"
+  codeId="finn-hamilton-sykel"
+  title="Find-Ham-Cycle"
+  height={360}
+  caption="Graf 1 fra simuleringen «Finn en Hamilton-sykel». Kanten oraklet spørres om, er rød, med svaret ved siden av, og stiplet når svaret er ja og den fjernes. En kant som må være med, er heltrukken med bånd, og en fjernet kant er svakt stiplet. Til slutt er kantene som er igjen, grønne."
+/>
+
+Hvert svar ja fjerner en kant som ikke trengs, og grafen har fortsatt en Hamilton-sykel. Hvert svar
+nei betyr at hver Hamilton-sykel som er igjen, bruker kanten, og da blir den. Grafen blir bare
+mindre, så en kant som trengtes da den ble prøvd, trengs også til slutt. Grafen som er igjen, har en
+Hamilton-sykel som bruker hver kant i den, og da er kantene selve sykelen. Trykk «Stokk om» for en
+annen rekkefølge på kantene. Nodene 1 og 7 har bare to naboer, så kantene deres blir i hver
+rekkefølge, og oraklet kalles alltid én gang til start og én gang per kant. For den lengste stien
+går det på samme måte: fjern en kant når grafen uten den fortsatt har en enkel sti fra $u$ til $v$
+med minst $k$ kanter.
+
+Hvert spørsmål i Find-Ham-Cycle avgjør om én kant skal være med, og spør om valgene så langt
+fortsatt kan fullføres til en Hamilton-sykel. Slik løses mange søkeproblemer: bestem svaret litt om
+gangen, og spør oraklet om det som er bestemt, kan fullføres til et helt svar. For et NP-komplett
+problem virker det alltid. Spørsmålet om en delvis løsning kan fullføres, er selv i NP, fordi en
+fullført løsning er et sertifikat som verifikasjonsalgoritmen kan sjekke. Alt i NP kan reduseres til
+det NP-komplette problemet, så også dette spørsmålet. Uten et NP-komplett beslutningsproblem holder
+ikke argumentet. Å avgjøre om et heltall har en faktor større enn 1 og mindre enn seg selv, kan gjøres
+i polynomisk tid, men ingen kjent algoritme finner faktoren i polynomisk tid.
+
+<Callout title="Med et orakel som svarer ja eller nei">
+Binærsøk over tersklene gir optimum. Et orakel som sier om en delvis løsning kan fullføres, bygger
+selve løsningen, og for et NP-komplett problem kan det spørsmålet alltid stilles til problemet selv.
+</Callout>
+
+Et nodedekke i en urettet graf er en mengde noder som inneholder minst én av de to nodene i hver
+kant. VERTEX-COVER er beslutningsproblemet som spør om en graf har et nodedekke med høyst $k$ noder.
+
+<Example label="Eksamensoppgave" title="Minste nodedekke med et orakel">
+<ExamRef id="2023-aug-kont" task="20" />
+
+Anta at du har en prosedyre $A$ som avgjør beslutningsproblemet VERTEX-COVER i konstant tid.
+Beskriv hvordan du kan bruke $A$ til å finne et minst mulig nodedekke. Løsningen din skal ha så lav
+asymptotisk kjøretid som mulig. Gitt denne kjøretiden, skal den bruke så få kall til $A$ som
+mulig. (Du skal altså ikke øke den asymptotiske kjøretiden bare for å redusere antall kall til
+$A$.)
+
+Merk at du her faktisk skal finne nodedekket, ikke bare størrelsen.
+
+<Solution>
+Finn først størrelsen $k$ på et minste nodedekke med binærsøk over $1, \ldots, |V|$: spør $A$ om
+grafen har et nodedekke med høyst $k$ noder, og halver intervallet etter svaret. Det er omtrent
+$\lg |V|$ kall.
+
+Bygg så dekket én node om gangen. Ta en node $v$, og fjern den sammen med kantene sine. Spør $A$ om
+grafen som er igjen, har et nodedekke med høyst $k - 1$ noder. Er svaret ja, er $v$ med i et minste
+dekke: ta $v$ med, fortsett i grafen uten $v$, og trekk 1 fra $k$. Er svaret nei, er $v$ ikke med i
+noe minste dekke, så sett $v$ og kantene tilbake og gå videre til neste node. Når $k$ er 0, har
+grafen som er igjen, ingen kanter, og nodene du har tatt med, er et minste nodedekke. Det er høyst
+$|V|$ kall til, og fordi hver node og kant fjernes og settes tilbake høyst én gang, tar det hele
+$\Theta(V + E)$ tid.
+
+<Answer>Binærsøk med $A$ gir størrelsen $k$. Fjern så én node $v$ om gangen: ta den med og gå
+videre med $k - 1$ når resten har et dekke med høyst $k - 1$ noder, ellers la den ligge.</Answer>
+</Solution>
+</Example>
+
+Søkeproblemer og optimeringsproblemer kan også være NP-harde. Et NP-søkeproblem er et søkeproblem
+der hvert svar kan sjekkes av en verifikasjonsalgoritme i polynomisk tid. Det er NP-hardt når hvert
+NP-søkeproblem kan Levin-reduseres til det, og da kalles det uformelt NP-komplett.
+
+Et optimeringsproblem er ikke et beslutningsproblem, så det er ikke i NP, og at et svar er det
+beste, kan sjelden sjekkes raskt. Er tersklingsproblemet NP-komplett, kan likevel hvert problem i NP
+reduseres til optimeringsproblemet med en Cook-reduksjon, som går via tersklingsproblemet og svarer
+på det med én optimering. I den betydningen er optimeringsproblemet NP-hardt.
+
+For nyrebyttet er tersklingsproblemet NP-komplett, og å finne den lengste kjeden er NP-hardt.
+Binærsøket og fremgangsmåten i Find-Ham-Cycle går den andre veien. Med et orakel for
+tersklingsproblemet finner programmet først lengden på den lengste kjeden og så selve kjeden, med
+polynomisk mange kall. Tersklingsproblemet, lengden på den lengste kjeden og selve kjeden er altså
+like vanskelige, og en polynomisk algoritme for å finne den lengste kjeden finnes bare hvis P = NP.
+
+<Callout title="Like vanskelige">
+Når tersklingsproblemet er NP-komplett, er optimeringsproblemet og søkeproblemet NP-harde, og alle
+tre kan reduseres til hverandre i polynomisk tid.
+</Callout>
+
+<KeyTakeaways>
+
+- Polynomisk tid måles i antall bits i en rimelig koding av instansen, med tall i totallssystemet. Et konkret beslutningsproblem er et formelt språk, mengden av bitstrenger med svaret ja.
+- P er beslutningsproblemene som kan løses i polynomisk tid. NP er de der hvert ja-svar har et sertifikat av polynomisk lengde som en verifikasjonsalgoritme sjekker i polynomisk tid, og co-NP er de der nei-svarene har det. P er en del av både NP og co-NP.
+- En Karp-reduksjon er en funksjon $f$ som regnes ut i polynomisk tid, med $x$ en ja-instans hvis og bare hvis $f(x)$ er det. Has-Ham-Cycle legger til en kopi av en node og viser at LONG-PATH er minst like vanskelig som HAM-CYCLE.
+- Et problem er NP-hardt når hvert problem i NP kan reduseres til det, og NP-komplett når det i tillegg er i NP. Hvis ett NP-komplett problem kan løses i polynomisk tid, er P = NP, og de fleste tror at P ≠ NP.
+- Et nytt problem er NP-komplett når det er i NP og et kjent NP-komplett problem kan reduseres til det.
+- CIRCUIT-SAT er NP-komplett, fordi kjøringen av en verifikasjonsalgoritme kan bygges som en logisk krets med instansen låst og sertifikatet som innverdier.
+- Optimering reduseres til terskling med binærsøk over tersklene, og søk til beslutning ved å bygge svaret litt om gangen med oraklet. For NP-komplette problemer er de like vanskelige.
+
+</KeyTakeaways>
