@@ -569,6 +569,14 @@ symbols:
   - { tex: "\\overline{L}", meaning: "Komplementet til språket $L$: alle bitstrenger som ikke er i $L$", section: "NP-kompletthet", term: "co-NP", id: komplement }
   - { tex: "A(x, y)", meaning: "En verifikasjonsalgoritme, med instansen $x$ og sertifikatet $y$", section: "NP-kompletthet", term: "Verifikasjonsalgoritme", id: verifikasjon, note: "Ikke tabellen $A$." }
   - { tex: "f(x)", meaning: "Instansen en Karp-reduksjon gjør $x$ om til: $x \\in L_1$ hvis og bare hvis $f(x) \\in L_2$", section: "NP-kompletthet", term: "Reduksjon", id: karp-f, note: "Ikke funksjonen $f(n)$ i asymptotisk notasjon eller flyten $f$." }
+  # ── NP-komplette problemer ──
+  - { tex: "Q,\\ L'", meaning: "Et problem som skal vises NP-komplett, og et kjent NP-komplett problem som reduseres til det", section: "NP-komplette problemer", term: "NP-komplett", id: q-og-l, note: "Ikke prioritetskøen $Q$." }
+  - { tex: "\\varphi", meaning: "En logisk formel", section: "NP-komplette problemer", term: "SAT", id: formel-phi }
+  - { tex: "\\overline{G}", meaning: "Komplementet til grafen $G$: de samme nodene, med en kant nøyaktig der $G$ ikke har en", section: "NP-komplette problemer", term: "Nodedekke", id: komplementgraf, note: "Streken betyr komplement, som i komplementet $\\overline{L}$ av et språk." }
+  - { tex: "c(u, v)", meaning: "Kostnaden for kanten mellom $u$ og $v$ i TSP, et heltall som ikke er negativt", section: "NP-komplette problemer", term: "TSP", id: tsp-kostnad, note: "Ikke kapasiteten $c(u, v)$ i et flytnett." }
+  - { tex: "v_i,\\ v_i'", meaning: "Tallene for variabelen $x_i$ i reduksjonen fra 3-CNF-SAT til SUBSET-SUM: 1 i sifferet til $x_i$, og 1 i sifferet til hver disjunksjon der $x_i$ står (for $v_i$) eller $\\neg x_i$ står (for $v_i'$)", section: "NP-komplette problemer", term: "SUBSET-SUM", id: delsum-v, note: "Ikke verdien $v_i$ til gjenstand $i$ i ryggsekkproblemet." }
+  - { tex: "s_j,\\ s_j'", meaning: "Slakkverdiene for disjunksjon $j$ i reduksjonen til SUBSET-SUM, med 1 og 2 i sifferet til disjunksjonen", section: "NP-komplette problemer", term: "SUBSET-SUM", id: slakkverdier, note: "Ikke starttiden $s_i$ til en aktivitet." }
+  - { tex: "t", meaning: "Summen SUBSET-SUM spør etter", section: "NP-komplette problemer", term: "SUBSET-SUM", id: delsum-t, note: "Ikke sluket $t$ i et flytnett." }
 
 # ── Glossary → Begreper page + inline <Term name="…"> ────────────────────────
 # Vokser med modulene, på samme vis som formlene over.
@@ -1255,6 +1263,51 @@ glossary:
       term: "Tersklingsproblem",
       definition: "Beslutningsproblemet i et optimeringsproblem: finnes det et svar som er minst så godt som en terskel $k$? Det kan løses med én optimering, og optimum kan finnes med binærsøk over tersklene, med omtrent like mange spørsmål som den største mulige verdien har bits. Det kan også stilles som et søkeproblem: finn et svar som er minst så godt som $k$.",
       section: "NP-kompletthet",
+    }
+  - {
+      term: "SAT",
+      definition: "Beslutningsproblemet om en logisk formel kan oppfylles, altså om noen verdier på variablene gjør den sann. Det er NP-komplett: reduksjonen fra CIRCUIT-SAT gir hver ledning en variabel og hver port et ledd som sier at ledningen ut har verdien porten regner ut.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "Literal",
+      definition: "En variabel eller en negert variabel, som $x_1$ eller $\\neg x_2$. En disjunksjon er literaler satt sammen med $\\vee$, og en formel på CNF-form er disjunksjoner satt sammen med $\\wedge$.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "3-CNF-SAT",
+      definition: "Beslutningsproblemet om en formel på 3-CNF-form kan oppfylles: disjunksjoner med nøyaktig tre literaler hver, satt sammen med $\\wedge$. Formelen er sann når hver disjunksjon har minst én sann literal. Det er NP-komplett, og et godt problem å redusere fra når det nye problemet er av et annet slag.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "CLIQUE",
+      definition: "Beslutningsproblemet om en urettet graf har en klikk med $k$ noder, en mengde noder der hvert par er naboer. Det er NP-komplett: reduksjonen fra 3-CNF-SAT lager en node per literal og en kant mellom literaler i ulike disjunksjoner som kan være sanne samtidig.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "Nodedekke",
+      definition: "En mengde noder i en urettet graf som inneholder minst én av de to nodene i hver kant. VERTEX-COVER spør om grafen har et nodedekke med høyst $k$ noder, og er NP-komplett: en mengde $K$ er en klikk i $G$ nøyaktig når nodene utenfor $K$ er et nodedekke i komplementet $\\overline{G}$.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "Uavhengig mengde",
+      definition: "En mengde noder i en urettet graf der ingen par er naboer. En uavhengig mengde i $\\overline{G}$ er en klikk i $G$, og nodene utenfor en uavhengig mengde er et nodedekke.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "Innretning",
+      definition: "En del av instansen en reduksjon bygger, laget slik at den bare kan brukes på noen få måter. I reduksjonen fra VERTEX-COVER til HAM-CYCLE blir hver kant $(u, v)$ en innretning med tolv noder som en Hamilton-sykel bare kan passere på tre måter, og måten sier om $u$, $v$ eller begge dekker kanten.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "TSP",
+      definition: "Handelsreiseproblemet: gitt en komplett graf med en kostnad på hver kant og et tall $k$, finnes det en rundtur innom hver node med kostnad høyst $k$? Det er NP-komplett: med kostnad 0 på kantene i en graf $G$, 1 på de andre parene og $k = 0$ er en slik rundtur en Hamilton-sykel i $G$.",
+      section: "NP-komplette problemer",
+    }
+  - {
+      term: "SUBSET-SUM",
+      definition: "Delsumproblemet: har noen av tallene i en mengde $S$ av positive heltall summen $t$? Det er NP-komplett, med en reduksjon fra 3-CNF-SAT som skriver tallene med ett siffer per variabel og per disjunksjon. Med vekt lik verdi er det et spesialtilfelle av det binære ryggsekkproblemet, som derfor er NP-hardt.",
+      section: "NP-komplette problemer",
     }
 
 # ── Past exams → Eksamen page. Linked from the NTNU algdat archive (not vendored). ──

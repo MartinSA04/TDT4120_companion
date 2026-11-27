@@ -2,11 +2,586 @@
 order: 15
 num: "14"
 title: NP-komplette problemer
-summary: "Kjente NP-komplette problemer og reduksjonene mellom dem, og hva man gjør når et problem viser seg å være ett av dem. Modulen er under arbeid."
+summary: "Hvordan du viser at et problem er NP-komplett med én reduksjon. Kjeden av reduksjoner fra CIRCUIT-SAT via SAT og 3-CNF-SAT til CLIQUE, VERTEX-COVER, HAM-CYCLE, TSP og SUBSET-SUM viser også at det binære ryggsekkproblemet er NP-hardt."
 importance: core
+tag: "Uke 46"
 part: "Del 5: Kompleksitet"
+updated: 2026-11-27
 ---
 
-<Callout type="note" title="Under arbeid">
-Denne modulen er ikke skrevet ennå.
+<LearningGoals>
+
+- Vis at et problem er NP-komplett med én reduksjon fra et kjent NP-komplett problem i riktig retning.
+- Kjenn problemene CIRCUIT-SAT, SAT, 3-CNF-SAT, CLIQUE, VERTEX-COVER, HAM-CYCLE, TSP og SUBSET-SUM: hva en instans er, hva spørsmålet er og hva som er et sertifikat.
+- Forklar ideen i reduksjonene som viser at disse problemene er NP-komplette.
+- Forklar hvorfor det binære ryggsekkproblemet og den lengste enkle stien er NP-harde.
+- Velg et problem å redusere fra og konstruer enkle bevis for NP-hardhet og NP-kompletthet.
+
+</LearningGoals>
+
+Knapsack′ løser det <Term name="Det binære ryggsekkproblemet">binære ryggsekkproblemet</Term>
+med $n$ gjenstander og kapasitet $W$ på $\Theta(nW)$ tid. Med 100 gjenstander og kapasitet 1000
+fyller den en tabell med rundt 100 000 celler, og det tar et øyeblikk. Likevel er problemet NP-hardt,
+og ingen kjent algoritme løser det i polynomisk tid.
+
+Beviset er en kjede av reduksjoner som starter i <Term name="CIRCUIT-SAT">CIRCUIT-SAT</Term>. Hver
+reduksjon i kjeden går fra et problem som er kjent NP-komplett, til et nytt problem, og viser dermed
+at det nye problemet også er NP-hardt. Figur 1 viser kjeden. En pil går fra det kjente problemet
+til det nye, fordi en algoritme for det nye problemet skal gi en algoritme for det kjente.
+
+<Figure
+  src="/figures/reduksjonstreet.svg"
+  alt="Kjeden av reduksjoner. CIRCUIT-SAT til SAT til 3-CNF-SAT. Derfra én gren til CLIQUE, VERTEX-COVER og HAM-CYCLE, som reduseres til både TSP og LONG-PATH, og én gren til SUBSET-SUM og videre til det binære ryggsekkproblemet."
+  caption="Kjeden av reduksjoner fra CIRCUIT-SAT. Hver pil er en reduksjon i polynomisk tid, fra et problem som er kjent NP-komplett, til problemet reduksjonen viser er NP-hardt."
+  number={1}
+  width={340}
+  height={340}
+/>
+
+## Én reduksjon er nok
+
+Has-Ham-Cycle viste at LONG-PATH er NP-komplett, og dermed at det er NP-hardt å finne den lengste
+enkle stien. Den ene reduksjonen fra HAM-CYCLE var nok, fordi reduksjoner kan settes etter hverandre.
+Et bevis for at et problem $Q$ er NP-komplett, har de samme fem delene hver gang. Her er de, med
+LONG-PATH som $Q$:
+
+<Steps>
+<Step title="Vis at $Q$ er i NP">
+Finn et sertifikat for ja-svar, og vis at det kan sjekkes i polynomisk tid. For LONG-PATH er
+sertifikatet stien, og Verify-Long-Path sjekker den. Som regel er dette steget enkelt: når
+spørsmålet er om noe finnes, er det som finnes, et sertifikat.
+</Step>
+<Step title="Velg et kjent NP-komplett problem $L'$">
+For LONG-PATH er $L'$ HAM-CYCLE.
+</Step>
+<Step title="Beskriv en algoritme som regner ut $f$">
+Algoritmen gjør hver instans $x$ av $L'$ om til en instans $f(x)$ av $Q$. Has-Ham-Cycle legger til
+en kopi $\underline u$ av en node $u$, med de samme naboene, og setter $k$ lik antall noder i $G$.
+</Step>
+<Step title="Vis at $x \in L'$ hvis og bare hvis $f(x) \in Q$">
+Begge retningene trengs: en ja-instans blir en ja-instans, og en nei-instans blir en nei-instans.
+En Hamilton-sykel i $G$ blir en enkel sti fra $u$ til $\underline u$ med $k$ kanter, og en slik
+sti lukker seg til en Hamilton-sykel i $G$.
+</Step>
+<Step title="Vis at $f$ regnes ut i polynomisk tid">
+Has-Ham-Cycle legger til én node og én kant per nabo av $u$.
+</Step>
+</Steps>
+
+Steg 2 til 5 viser at $L' \le_\text{P} Q$, og da er $Q$ NP-hardt. Reduksjonen går fra det kjente
+problemet til $Q$. En algoritme for $Q$ gir da en algoritme for $L'$, og dermed for hvert problem i
+NP. En reduksjon den andre veien, fra $Q$ til $L'$, viser bare at $Q$ ikke er vanskeligere enn
+$L'$, og det gjelder for hvert problem i NP, de lette også.
+
+<Callout title="Retningen">
+Reduser fra det kjente NP-komplette problemet til det nye. En reduksjon fra det nye problemet til
+et NP-komplett problem sier ingenting om at det nye problemet er vanskelig.
 </Callout>
+
+<Example label="Eksamensoppgave" title="Hvorfor én reduksjon er nok">
+<ExamRef id="2018-aug-kont" task="1" />
+
+Betrakt følgende utsagn (der reduksjonene antas å ta polynomisk tid):
+
+(i) Et problem $B$ i NP er NP-komplett dersom alle problemer i NP kan reduseres til $B$.
+
+(ii) For $A, B \in \text{NP}$, der $A$ er NP-komplett: Dersom vi kan redusere fra $A$ til $B$ så er
+$B$ NP-komplett.
+
+Forklar kort hvorfor (ii) følger av (i).
+
+<Solution>
+Ta et hvilket som helst problem $C$ i NP. Fordi $A$ er NP-komplett, kan $C$ reduseres til $A$ med en
+funksjon $g$, og $A$ kan reduseres til $B$ med en funksjon $f$. Da er $x \in C$ hvis og bare hvis
+$g(x) \in A$, som igjen er hvis og bare hvis $f(g(x)) \in B$. $g$ bruker polynomisk tid, så $g(x)$
+er polynomisk stor, og $f$ bruker polynomisk tid på den også. Altså kan alle problemer i NP
+reduseres til $B$, og $B$ er i NP, så (i) sier at $B$ er NP-komplett.
+
+<Answer>Reduksjoner kan settes etter hverandre. Hvert problem i NP kan reduseres til $A$ og derfra
+til $B$, fortsatt i polynomisk tid, så betingelsen i (i) holder for $B$.</Answer>
+</Solution>
+</Example>
+
+## Fra krets til formel
+
+En logisk formel er bygget av variabler som er 0 eller 1, parenteser og operatorene $\wedge$ (og),
+$\vee$ (eller), $\neg$ (ikke), $\rightarrow$ (medfører) og $\leftrightarrow$ (hvis og bare hvis).
+Formelen kan oppfylles når noen verdier på variablene gjør den sann. <Term name="SAT">SAT</Term>
+spør om en formel kan oppfylles. Sertifikatet er verdiene. For å sjekke dem regner du ut formelen
+innenfra og ut, én operator om gangen, så SAT er i NP.
+
+For å vise at SAT er NP-hardt, reduserer du fra CIRCUIT-SAT. Det første du kanskje prøver, er å skrive
+hele kretsen som én formel: start med porten som gir utverdien, og sett inn formelen for hver ledning
+som går inn i den, helt tilbake til innverdiene. For kretsen i simuleringen under gir det
+$(x_1 \wedge \neg x_2) \wedge (x_2 \vee x_3)$. Der står $x_2$ to ganger, fordi ledningen fra $x_2$
+deler seg og går til to porter. Hver gang en ledning deler seg, blir formelen dens kopiert. I en kjede
+av 30 OG-porter, der den første porten får $x_1$ på begge inngangene og hver port etter den får
+utverdien fra porten før på begge inngangene, står $x_1$ da $2^{30}$ ganger i formelen, over en
+milliard. Formelen kan altså bli eksponentielt stor, og da tar ikke reduksjonen polynomisk tid.
+
+Reduksjonen gir i stedet hver ledning en egen variabel. For hver port skriver den et ledd som sier at
+ledningen ut av porten har verdien porten regner ut, og formelen $\varphi$ er utverdien og alle leddene
+satt sammen med $\wedge$. Kretsen i simuleringen gir utverdi 1 bare for innverdiene 1, 0 og 1, og med
+ledningene $x_1$ til $x_7$ blir formelen
+
+$$
+\varphi = x_7 \allowbreak \wedge (x_4 \leftrightarrow \neg x_2) \allowbreak \wedge (x_5 \leftrightarrow (x_1 \wedge x_4)) \allowbreak \wedge (x_6 \leftrightarrow (x_2 \vee x_3)) \allowbreak \wedge (x_7 \leftrightarrow (x_5 \wedge x_6)).
+$$
+
+<Simulation
+  src="/sims/krets-til-formel.js"
+  host="dom"
+  title="Fra krets til formel"
+  height={360}
+  caption="En logisk krets med innverdiene $x_1$, $x_2$ og $x_3$ til venstre og utverdien $x_7$ til høyre. Hver ledning har en boks med verdien sin, og en ledning med verdien 1 er heltrukken og blågrønn. Formelen $\varphi$ står med ett ledd per rad. Et usant ledd er rødt med ✗, porten det gjelder, har rød kant, og boksen til ledningen har ✗."
+/>
+
+I simuleringen er alle sju ledningene variabler, slik de er i $\varphi$, og du kan snu hver av dem. Sett
+innverdiene til 1, 0 og 1 og trykk «Regn ut portene». Da har hver ledning verdien porten regner ut,
+utverdien $x_7$ er 1, og alle leddene er sanne. Snu så $x_5$ alene. Nå stemmer ikke $x_5$ med porten
+den kommer fra, og heller ikke $x_7$ med porten $x_5$ går inn i, så to ledd blir usanne.
+
+Svarene er de samme begge veier. Hvis noen innverdier gir utverdi 1, gjør verdiene portene regner ut,
+hvert ledd sant, og $x_7 = 1$, så $\varphi$ er sann. Hvis $\varphi$ er sann, har hver ledning verdien porten
+regner ut, så verdiene er en kjøring av kretsen, og utverdien $x_7$ er 1. Formelen har ett ledd per
+port, så reduksjonen tar polynomisk tid, og SAT er NP-komplett.
+
+<Callout title="Fra CIRCUIT-SAT til SAT">
+Reduksjonen gir hver ledning en egen variabel og hver port et ledd. Formelen er sann nøyaktig når
+ledningene er en kjøring av kretsen med utverdi 1, og den vokser ikke når en ledning deler seg.
+</Callout>
+
+## Fra formel til 3-CNF
+
+En <Term name="Literal">literal</Term> er en variabel eller en negert variabel, som $x_1$ eller
+$\neg x_2$. En disjunksjon er literaler satt sammen med $\vee$, og en formel er på konjunktiv
+normalform, CNF, når den er disjunksjoner satt sammen med $\wedge$. Har hver disjunksjon nøyaktig tre
+literaler, er formelen på 3-CNF-form, som
+$(x_1 \vee \neg x_2 \vee \neg x_3) \wedge (\neg x_1 \vee x_2 \vee x_3) \wedge (x_1 \vee x_2 \vee x_3)$.
+Formelen er sann når hver disjunksjon har minst én sann literal.
+
+<Term name="3-CNF-SAT">3-CNF-SAT</Term> spør om en formel på 3-CNF-form kan oppfylles. Det er et
+spesialtilfelle av SAT med det samme sertifikatet, så det er i NP. Den faste formen gjør 3-CNF-SAT
+lettere å redusere fra enn SAT, fordi hver disjunksjon kan bli den samme lille delen av den nye
+instansen.
+
+Reduksjonen fra SAT gjør en hvilken som helst formel om til en formel på 3-CNF-form i tre steg. Det
+første er det samme som for kretsen. Figur 2 viser syntakstreet til formelen
+
+$$
+\varphi = ((x_1 \rightarrow x_2) \vee \neg((\neg x_1 \leftrightarrow x_3) \vee x_4)) \allowbreak \wedge \neg x_2,
+$$
+
+med en ny variabel $y_i$ ved hver operator.
+
+<Figure
+  src="/figures/syntakstre.svg"
+  alt="Syntakstreet til formelen. Roten y1 er og, med barna y2 og ikke x2. y2 er eller, med barna y3 og y4. y3 er medfører, med barna x1 og x2. y4 er ikke, med barnet y5. y5 er eller, med barna y6 og x4. y6 er hvis og bare hvis, med barna ikke x1 og x3."
+  caption="Syntakstreet til $\varphi$. Hver operator er en sirkel med variabelen $y_i$ ved siden av, og literalene står nederst."
+  number={2}
+  width={340}
+  height={304}
+/>
+
+Hvert ledd sier at $y_i$ har verdien operatoren gir, og $y_1$ må være sann:
+
+$$
+\begin{aligned}
+\varphi' = y_1 &\wedge (y_1 \leftrightarrow (y_2 \wedge \neg x_2)) \\
+&\wedge (y_2 \leftrightarrow (y_3 \vee y_4)) \\
+&\wedge (y_3 \leftrightarrow (x_1 \rightarrow x_2)) \\
+&\wedge (y_4 \leftrightarrow \neg y_5) \\
+&\wedge (y_5 \leftrightarrow (y_6 \vee x_4)) \\
+&\wedge (y_6 \leftrightarrow (\neg x_1 \leftrightarrow x_3))
+\end{aligned}
+$$
+
+Hvert ledd hører til én operator i treet og har høyst tre variabler: de to argumentene og
+resultatet. I det andre steget blir hvert ledd en formel på CNF-form ved hjelp av en sannhetstabell.
+En sannhetstabell for hele $\varphi$ ville hatt $2^n$ rader med $n$ variabler, men et ledd har høyst
+tre variabler og dermed høyst åtte rader. Leddet
+$y_1 \leftrightarrow (y_2 \wedge \neg x_2)$ har tre variabler og åtte rader, og fire av dem gjør
+leddet usant. Hver usann rad får en disjunksjon som er usann bare i den raden: ta med hver
+variabel som er 1 i raden, negert, og hver variabel som er 0, som den er.
+
+<Table
+  columns={["$y_1\\, y_2\\, x_2$", "Ledd", "Disjunksjon"]}
+  caption="Sannhetstabellen til $y_1 \leftrightarrow (y_2 \wedge \neg x_2)$, med en disjunksjon for hver rad der leddet er usant."
+  rows={[
+    ["111", "0", "${\\neg y_1 \\vee \\neg y_2 \\vee \\neg x_2}$"],
+    ["110", "1", ""],
+    ["101", "0", "${\\neg y_1 \\vee y_2 \\vee \\neg x_2}$"],
+    ["100", "0", "${\\neg y_1 \\vee y_2 \\vee x_2}$"],
+    ["011", "1", ""],
+    ["010", "0", "${y_1 \\vee \\neg y_2 \\vee x_2}$"],
+    ["001", "1", ""],
+    ["000", "1", ""],
+  ]}
+  rowHeader={false}
+/>
+
+Leddet er sant nøyaktig når verdiene ikke er en av de usanne radene, altså når alle de fire
+disjunksjonene er sanne. Leddet kan derfor byttes ut med de fire disjunksjonene satt sammen med
+$\wedge$.
+
+I det tredje steget får hver disjunksjon nøyaktig tre literaler. Leddet $y_4 \leftrightarrow \neg y_5$
+har bare to variabler og gir disjunksjoner med to literaler. Med en ny variabel $p$ blir en
+disjunksjon $a \vee b$ med to literaler til
+
+$$
+(a \vee b \vee p) \wedge (a \vee b \vee \neg p).
+$$
+
+Hvis $a \vee b$ er sann, er
+begge sanne. Hvis ikke, er den ene usann uansett hva $p$ er. Paret er altså sant nøyaktig når
+$a \vee b$ er det. En disjunksjon med én literal, som leddet $y_1$, blir på samme måte til fire, med
+to nye variabler.
+
+Hvert ledd i $\varphi'$ blir høyst åtte disjunksjoner, og hver av dem høyst fire, så hvert ledd blir
+høyst $8 \cdot 4 = 32$ disjunksjoner med tre literaler, og reduksjonen tar polynomisk tid. Hvert steg bevarer om formelen
+kan oppfylles, så 3-CNF-SAT er NP-komplett.
+
+<Callout title="Fra SAT til 3-CNF-SAT">
+Reduksjonen gir hver operator en variabel og gjør hvert ledd om til disjunksjoner med en
+sannhetstabell. Nye variabler fyller ut disjunksjonene til de har tre literaler hver.
+</Callout>
+
+<Quiz
+  question={"En formel er på disjunktiv normalform, DNF, når den er konjunksjoner av literaler satt sammen med $\\vee$, som $(x_1 \\wedge \\neg x_2) \\vee (\\neg x_1 \\wedge x_2 \\wedge x_3)$. Noen finner en algoritme som i polynomisk tid gjør hver formel på CNF-form om til en formel på DNF-form som kan oppfylles nøyaktig når CNF-formelen kan det. Hva følger?"}
+  options={[
+    "P = NP",
+    "Ingenting, fordi formler på DNF-form er like vanskelige å oppfylle som formler på CNF-form",
+    "Ingenting, fordi reduksjonen går fra CNF til DNF og ikke omvendt",
+    "At 3-CNF-SAT likevel ikke er NP-hardt",
+  ]}
+  answer={0}
+  explanation={"En formel på DNF-form er sann når minst én av konjunksjonene er sann, og en konjunksjon av literaler kan gjøres sann nøyaktig når den ikke har både $x_i$ og $\\neg x_i$. Det sjekker du i lineær tid. Algoritmen ville da avgjøre 3-CNF-SAT i polynomisk tid, og 3-CNF-SAT er NP-komplett, så P = NP. Retningen er den som trengs: algoritmen gjør en instans av det vanskelige problemet om til en instans av det lette. 3-CNF-SAT er NP-hardt uansett, også om det kan løses i polynomisk tid. Å skrive formelen ut på DNF-form med de samme sannhetsverdiene går ikke i polynomisk tid i det hele tatt: $(x_1 \\vee y_1) \\wedge \\cdots \\wedge (x_n \\vee y_n)$ har $2^n$ konjunksjoner på DNF-form."}
+/>
+
+## Fra formel til klikk
+
+En klikk i en urettet graf er en mengde noder der hvert par er naboer. En gruppe der alle kjenner
+alle, er en klikk når personene er noder og hvert par som kjenner hverandre, er en kant.
+<Term name="CLIQUE">CLIQUE</Term> spør om en graf $G$ har en klikk med $k$ noder. Sertifikatet er de
+$k$ nodene, og du sjekker hvert av de $k(k-1)/2$ parene, så CLIQUE er i NP.
+
+Reduksjonen fra 3-CNF-SAT lager en node for hver literal i formelen, altså tre for hver disjunksjon.
+To noder får en kant når de står i ulike disjunksjoner og literalene kan være sanne samtidig, altså
+når de ikke er $x_i$ og $\neg x_i$. Tallet $k$ er antall disjunksjoner. For formelen
+
+$$
+\varphi = (x_1 \vee \neg x_2 \vee \neg x_3) \allowbreak \wedge (\neg x_1 \vee x_2 \vee x_3) \allowbreak \wedge (x_1 \vee x_2 \vee x_3)
+$$
+
+er $k = 3$, og simuleringen under viser grafen.
+
+<Simulation
+  src="/sims/formel-til-klikk.js"
+  host="dom"
+  title="Fra formel til klikk"
+  height={350}
+  caption="Grafen for $\varphi$, med én node per literal. Den første disjunksjonen ligger øverst, den andre ned langs venstre side og den tredje ned langs høyre side, med $\vee$ mellom nodene. Kanter mellom valgte noder er tykke, og to valgte noder uten kant mellom seg har en stiplet linje med ✗. En klikk med tre noder er grønn."
+/>
+
+Velg $\neg x_2$ i den første disjunksjonen og $x_3$ i både den andre og den tredje. Hvert par av de tre
+nodene har en kant, så de er en klikk med 3 noder, og literalene kan være sanne samtidig: $x_2 = 0$
+og $x_3 = 1$. Med de verdiene har hver disjunksjon en sann literal, uansett $x_1$. Trykk «Nullstill» og velg
+$x_1$ i den første og $\neg x_1$ i den andre. Mellom dem er det ingen kant, fordi de ikke kan være sanne samtidig.
+To noder i samme disjunksjon har heller ingen kant, så en klikk har høyst én node fra hver disjunksjon.
+
+Hvis $\varphi$ kan oppfylles, har hver disjunksjon en sann literal. Velg én slik literal fra hver. De står
+i ulike disjunksjoner og er sanne samtidig, så hvert par har en kant, og de $k$ nodene er en klikk.
+Hvis grafen har en klikk med $k$ noder, har den nøyaktig én node fra hver disjunksjon, og ingen to av
+dem er $x_i$ og $\neg x_i$. Gjør literalene i klikken sanne og de andre variablene hva som helst. Da
+har hver disjunksjon en sann literal, og $\varphi$ er sann. Grafen har $3k$ noder og $O(k^2)$ kanter, så
+reduksjonen tar polynomisk tid, og CLIQUE er NP-komplett.
+
+<Callout title="Fra 3-CNF-SAT til CLIQUE">
+Hver literal blir en node, og literaler i ulike disjunksjoner som kan være sanne samtidig, får en kant.
+En klikk med én node per disjunksjon er en sann literal i hver disjunksjon.
+</Callout>
+
+## Klikk og nodedekke
+
+Et <Term name="Nodedekke">nodedekke</Term> i en urettet graf er en mengde noder som inneholder minst én
+av de to nodene i hver kant. VERTEX-COVER spør om en graf har et nodedekke med høyst $k$ noder.
+Sertifikatet er nodene, og du sjekker at hver kant har minst én ende blant dem, så VERTEX-COVER er i
+NP.
+
+For å vise at VERTEX-COVER er NP-hardt, reduserer du fra CLIQUE ved hjelp av komplementet
+$\overline G$. Det har de samme nodene som $G$ og en kant nøyaktig der $G$ ikke har en. En mengde $K$
+er en klikk i $G$ når hvert par i $K$ er en kant i $G$, altså når ingen kant i $\overline G$ har begge
+endene i $K$. $K$ er da en <Term name="Uavhengig mengde">uavhengig mengde</Term> i $\overline G$, en
+mengde der ingen par er naboer, og hver kant i $\overline G$ har minst én ende utenfor $K$. Nodene
+utenfor $K$ er altså et nodedekke i $\overline G$, og en klikk med $k$ noder i $G$ gir et nodedekke med $|V| - k$ noder.
+
+<Simulation
+  src="/sims/klikk-og-dekke.js"
+  host="dom"
+  title="Klikk og nodedekke"
+  height={460}
+  caption="En graf $G$ og komplementet $\overline G$, med nodene på de samme plassene. Nodene i $K$ er fylt i begge grafene, og nodene utenfor $K$ har en tykk ring i $\overline G$. Et par i $K$ som ikke er en kant i $G$, og en kant i $\overline G$ med begge endene i $K$, har ✗. Når $K$ er en klikk, er den grønn."
+/>
+
+Trykk på 1, 2, 4 og 5. De er en klikk med 4 noder i $G$, og i $\overline G$ har nodene 3 og 6 en tykk
+ring og ligger inntil alle de fem kantene. Legg til 3. I $G$ mangler kantene fra 3 til 2 og fra 3 til
+5, og i $\overline G$ er de to samme parene kantene som ikke lenger er dekket.
+
+Svarene er de samme begge veier. En klikk $K$ med $k$ noder i $G$ gir nodedekket av nodene utenfor
+$K$, med $|V| - k$ noder i $\overline G$. Hvis $\overline G$ har et nodedekke $C$ med høyst
+$|V| - k$ noder, har ingen kant i $\overline G$ begge endene utenfor $C$. Da er hvert par av noder
+utenfor $C$ en kant i $G$, så de er en klikk med minst $k$ noder, og $k$ av dem er en klikk med $k$
+noder. Reduksjonen gjør $(G, k)$ om til $(\overline G, |V| - k)$ og bygger $\overline G$ på $O(V^2)$
+tid, så VERTEX-COVER er NP-komplett.
+
+<Callout title="Fra CLIQUE til VERTEX-COVER">
+$K$ er en klikk i $G$ nøyaktig når nodene utenfor $K$ er et nodedekke i $\overline G$. En klikk med
+$k$ noder svarer til et nodedekke med $|V| - k$ noder.
+</Callout>
+
+<Quiz
+  question={"En graf $G$ har 10 noder, og den største klikken i $G$ har 4 noder. Hvor mange noder har det minste nodedekket i $\\overline G$?"}
+  options={["4", "6", "14", "Det kan ikke avgjøres uten å se grafen"]}
+  answer={1}
+  explanation={"Nodene utenfor en klikk i $G$ er et nodedekke i $\\overline G$, og nodene utenfor et nodedekke i $\\overline G$ er en klikk i $G$. Den største klikken gir derfor det minste dekket, med $10 - 4 = 6$ noder. Et dekke med 5 noder ville gitt en klikk med 5 noder i $G$. Hvilken graf det er, spiller ingen rolle, bare størrelsen på den største klikken."}
+/>
+
+## Gjennom innretningene
+
+HAM-CYCLE er i NP, med sykelen som sertifikat. For å vise at det er NP-hardt, reduserer du fra
+VERTEX-COVER. Gitt $G$ og $k$ skal reduksjonen bygge en graf som har en Hamilton-sykel nøyaktig når
+$G$ har et nodedekke med $k$ noder. Et mindre nodedekke kan alltid fylles opp med flere noder, så å ha
+et nodedekke med $k$ noder er det samme som å ha et med høyst $k$. Sykelen må altså kunne velge ut $k$ noder, og valget må dekke hver
+kant. En kant $(u, v)$ er dekket av $u$, av $v$ eller av begge.
+
+For hver kant $(u, v)$ bygger reduksjonen en <Term name="Innretning">innretning</Term>: tolv noder i to
+kolonner, seks på $u$-siden og seks på $v$-siden. Hver kolonne er en kjede, og fire kanter går på kryss
+mellom dem. Bare den øverste og den nederste noden i hver kolonne har kanter til resten av grafen.
+
+<Simulation
+  src="/sims/innretning.js"
+  host="dom"
+  title="Gjennom en innretning"
+  height={400}
+  caption="Innretningen for en kant $(u, v)$, med $u$-siden til venstre og $v$-siden til høyre. Stubbene over de øverste nodene er der sykelen kommer inn, og stubbene under de nederste der den går ut. Stien du bygger, er tykk, og en stiplet ring markerer nodene og stubbene den kan gå til. Når alle tolv nodene er besøkt, er stien grønn."
+/>
+
+Gå inn øverst på $u$-siden. En sti som besøker alle de tolv nodene, må gå ut nederst på $u$-siden.
+Den går ned tre noder og over til $v$-siden, hele veien ned der og tilbake til de tre siste på
+$u$-siden. Prøv å gå ut på $v$-siden i stedet. Da blir minst én node liggende igjen, og ingen ny
+passering kan hente den. Den eneste andre måten å besøke alle tolv på er to passeringer, rett ned hver
+side. Sykelen velger altså $u$ når den går inn og ut på $u$-siden, $v$ når den går inn og ut på
+$v$-siden, og begge når den passerer én gang på hver side.
+
+Resten av grafen setter innretningene sammen. Innretningene for kantene ved en node $u$ står i en
+liste, i hvilken som helst rekkefølge, og den nederste noden på $u$-siden i én innretning har en kant
+til den øverste på $u$-siden i den neste. Til slutt kommer $k$ selektornoder, og hver av dem har en kant
+til den første og den siste noden i hver liste. Simuleringen under bygger grafen for en graf $G$ med
+fire noder og fire kanter, med $k = 2$. Velg $w$ og $y$.
+
+<Simulation
+  src="/sims/dekke-til-sykel.js"
+  host="dom"
+  title="Fra nodedekke til Hamilton-sykel"
+  height={540}
+  caption="Øverst grafen $G$, under den grafen reduksjonen bygger: innretningene for kantene $wx$, $wz$, $wy$ og $xy$, med siden til den første bokstaven til venstre, og selektornodene 1 og 2. Tynne linjer kobler innretningene i hver liste sammen, og av kantene til selektornodene er bare de sykelen bruker, tegnet. En innretning ingen liste går gjennom, og kanten den hører til, har ✗."
+/>
+
+Sykelen går fra selektornode 1 gjennom hele listen til $w$, videre til selektornode 2, gjennom listen til
+$y$ og tilbake til 1. Kanten $wy$ har begge endene valgt, så hver av de to listene går rett ned sin side
+av innretningen. De tre andre kantene har én ende valgt, og der besøker sykelen alle tolv nodene fra den
+ene siden. Velg så $x$ og $z$. Kanten $wy$ er ikke dekket, ingen av de to listene går gjennom
+innretningen for den, og sykelen kommer aldri innom de tolv nodene der.
+
+Det samme gjelder for hver graf. En Hamilton-sykel som går inn i den ene enden av en side i en
+innretning, går ut i den andre enden av den samme siden. Derfra går kanten enten til den neste
+innretningen i listen eller, etter den siste, til en selektornode. Mellom to selektornoder går sykelen derfor gjennom hele listen til én node. Med $k$
+selektornoder går den gjennom $k$ lister, og hver innretning må besøkes, så hver kant har en ende blant
+de $k$ nodene. De er et nodedekke. Omvendt gir et nodedekke med $k$ noder en Hamilton-sykel: gå fra
+selektornode $j$ gjennom listen til den $j$-te noden i dekket og pass hver innretning slik endene i
+dekket sier. Grafen har $12|E| + k$ noder, så den bygges i polynomisk tid, og HAM-CYCLE er NP-komplett.
+
+<Callout title="Fra VERTEX-COVER til HAM-CYCLE">
+Hver kant blir en innretning som en Hamilton-sykel bare kan passere på tre måter. Sykelen går gjennom
+listene til $k$ noder, og den besøker alle innretningene nøyaktig når de $k$ nodene dekker alle kantene.
+</Callout>
+
+## Fra Hamilton-sykel til rundtur
+
+I handelsreiseproblemet, <Term name="TSP">TSP</Term>, er instansen en komplett graf, der hvert par av
+noder $u$ og $v$ er en kant med en kostnad $c(u, v)$, et heltall som ikke er negativt. En rundtur er en
+Hamilton-sykel i den komplette grafen, og TSP spør om det finnes en rundtur med kostnad høyst $k$. Sertifikatet er rundturen. Du sjekker at den er
+innom hver node én gang og at kostnadene summerer til høyst $k$, så TSP er i NP.
+
+Reduksjonen fra HAM-CYCLE gir hver kant i $G$ kostnad 0 og hvert annet par kostnad 1, og setter
+$k = 0$. En rundtur med kostnad 0 bruker bare kanter i $G$, så den er en Hamilton-sykel i $G$, og en
+Hamilton-sykel i $G$ er en rundtur med kostnad 0. Figur 3 viser det for grafen $G$ fra simuleringen
+«Klikk og nodedekke». Reduksjonen skriver ned $|V|(|V| - 1)/2$ kostnader, så den tar polynomisk tid,
+og TSP er NP-komplett.
+
+<Figure
+  src="/figures/rundtur.svg"
+  alt="Den komplette grafen på nodene 1 til 6. Kantene i G er heltrukne med kostnad 0, de fem andre parene er stiplet med kostnad 1. Rundturen 1, 2, 6, 3, 4, 5 er markert og bruker bare kanter i G."
+  caption="Den komplette grafen på nodene i $G$ fra simuleringen «Klikk og nodedekke». Kantene i $G$ har kostnad 0 og er heltrukne, og de andre parene har kostnad 1 og er stiplet. Den grønne rundturen bruker bare kanter i $G$ og har kostnad 0."
+  number={3}
+  width={340}
+  height={256}
+/>
+
+<Callout title="Fra HAM-CYCLE til TSP">
+Med kostnad 0 på kantene i $G$, 1 på de andre parene og $k = 0$ er en rundtur som er billig nok, en
+Hamilton-sykel i $G$.
+</Callout>
+
+## Fra formel til delsum
+
+<Term name="SUBSET-SUM">SUBSET-SUM</Term> spør om noen av tallene i en mengde $S$ av positive heltall
+har summen $t$. Sertifikatet er tallene, og å summere dem tar polynomisk tid, så SUBSET-SUM er i NP.
+
+Reduksjonen fra 3-CNF-SAT skriver tall i titallssystemet, med ett siffer for hver variabel og ett for
+hver disjunksjon. Den antar at ingen disjunksjon har både $x_i$ og $\neg x_i$, fordi en slik disjunksjon
+alltid er sann og kan strykes. Den antar også at hver variabel står i minst én disjunksjon, så de to
+tallene for en variabel blir ulike.
+
+For hver variabel $x_i$ lager reduksjonen to tall, $v_i$ og $v_i'$. Begge har 1 i sifferet til $x_i$.
+I tillegg har $v_i$ 1 i sifferet til hver disjunksjon der $x_i$ står, og $v_i'$ 1 i sifferet til hver
+disjunksjon der $\neg x_i$ står. Summen $t$ har 1 i hvert variabelsiffer, så en delsum med summen $t$
+må ta med nøyaktig ett av $v_i$ og $v_i'$. Det velger en verdi for $x_i$: $v_i$ betyr at $x_i$ er sann,
+og $v_i'$ at $\neg x_i$ er sann.
+
+Sifferet til en disjunksjon blir da antall sanne literaler i den, 0, 1, 2 eller 3. Svaret skal være ja
+nøyaktig når hver disjunksjon har minst én sann literal, så summene 1, 2 og 3 skal godtas og 0 ikke.
+Reduksjonen lager derfor to slakkverdier for hver disjunksjon, $s_j$ med 1 og $s_j'$ med 2 i sifferet
+til disjunksjonen, som til sammen kan legge til 0, 1, 2 eller 3. Med dem kan hver sum fra 1 til 3
+fylles opp til 4, mens 0 når høyst 3, så $t$ har 4 i hvert disjunksjonssiffer. Simuleringen under
+viser tallene for en formel med tre variabler og fire disjunksjoner.
+
+<Simulation
+  src="/sims/delsum.js"
+  host="dom"
+  title="Delsum fra en formel"
+  height={460}
+  caption="Øverst formelen, med nummeret til hver disjunksjon etter den. Under står de 14 tallene i $S$ som rader av siffer: først ett siffer for hver variabel, så ett for hver disjunksjon. Tallene du har tatt med, er markert, og under dem står summen siffer for siffer over $t$. Et siffer som er likt sifferet i $t$, er grønt. Når nøyaktig ett av $v_i$ og $v_i'$ er med for hver $i$, er de sanne literalene i formelen grønne."
+/>
+
+Ingen siffer i en sum av tallene blir større enn 6: tre literaler og to slakkverdier som gir 1 og 2.
+Det blir aldri mente, så hvert siffer kan leses for seg. Ta med $v_1$, $v_2'$ og $v_3$. Valget svarer
+til verdiene $x_1 = 1$, $x_2 = 0$ og $x_3 = 1$, og formelen markerer literalene som da er sanne.
+Variabelsifrene i summen er 1, som i $t$, og hvert disjunksjonssiffer er antall sanne literaler i
+disjunksjonen. Fyll hvert av dem opp til 4 med slakkverdier. Nullstill og ta med $v_1$, $v_2$ og
+$v_3$. Den andre disjunksjonen har ingen sann literal, sifferet er 0, og slakkverdiene gir høyst
+$1 + 2 = 3$.
+
+En delsum med summen $t$ gir altså hver variabel en verdi, og hver disjunksjon har minst én sann
+literal med den verdien. Omvendt gir verdier som gjør formelen sann, en delsum med summen $t$: ta med
+$v_i$ eller $v_i'$ etter verdien, og fyll hvert disjunksjonssiffer opp til 4 med slakkverdier. $S$ har
+altså en delsum med summen $t$ hvis og bare hvis formelen kan oppfylles. Med $n$ variabler og $k$
+disjunksjoner er det $2n + 2k$ tall med $n + k$ siffer hver, så reduksjonen tar polynomisk tid, og
+SUBSET-SUM er NP-komplett.
+
+Det binære ryggsekkproblemet har SUBSET-SUM som spesialtilfelle. Gjør hvert tall i $S$ til en gjenstand
+med vekt og verdi lik tallet, og sett kapasiteten til $W = t$. Spør så om ryggsekken kan få verdi minst
+$t$. Vekten er høyst $t$, og verdien er lik vekten, så verdien er minst $t$ nøyaktig når noen av tallene
+har summen $t$. Tersklingsproblemet for det binære ryggsekkproblemet er i NP, med gjenstandene som
+sertifikat, så det er NP-komplett, og å finne den største verdien er NP-hardt.
+
+Det forklarer hvorfor $\Theta(nW)$ ikke hjelper. En formel med 100 variabler og 400 disjunksjoner gir
+1000 tall med 500 siffer hver. Instansen er polynomisk stor, men kapasiteten $W = t$ er et tall med 500
+siffer, og Knapsack′ trenger en tabell med over $10^{500}$ celler. Det binære ryggsekkproblemet er lett når
+$W$ er lite, og det er instansene med store tall som er vanskelige. Det er slike instanser reduksjonen lager.
+
+<Callout title="Fra 3-CNF-SAT til SUBSET-SUM">
+Tallene har ett siffer per variabel og per disjunksjon, og uten mente tvinger $t$ frem én verdi per
+variabel og minst én sann literal per disjunksjon. Med vekt lik verdi er SUBSET-SUM et spesialtilfelle
+av det binære ryggsekkproblemet, som derfor er NP-hardt.
+</Callout>
+
+<Example label="Eksamensoppgave" title="Redusert til SUBSET-SUM">
+<ExamRef id="2024-des" task="13" />
+
+Din venn Lurvik har støtt på et problem han er usikker på om kan løses i polynomisk tid. Han har
+tidligere vist at problemet er i NP, men har nå nettopp klart å redusere det til SUBSET-SUM i polynomisk
+tid, og spør deg om råd. Hva er din vurdering av situasjonen? Svar kort.
+
+<Solution>
+SUBSET-SUM er NP-komplett, så hvert problem i NP kan reduseres til det i polynomisk tid. Det visste
+Lurvik altså allerede da han viste at problemet er i NP. Reduksjonen viser bare at problemet ikke er
+vanskeligere enn SUBSET-SUM. Om det er NP-komplett eller kan løses i polynomisk tid, vet han fortsatt
+ikke. For å vise at det er NP-hardt, må han redusere et NP-komplett problem til sitt problem.
+
+<Answer>Reduksjonen sier ingenting nytt, fordi alt i NP kan reduseres til SUBSET-SUM. Han må redusere
+den andre veien, fra et NP-komplett problem til sitt, for å vise at problemet er NP-hardt.</Answer>
+</Solution>
+</Example>
+
+## Å finne en reduksjon
+
+Når du skal vise at et nytt problem er NP-hardt, er det vanskeligste å finne reduksjonen. Ingen
+oppskrift virker alltid, men reduksjonene over viser noen strategier som ofte virker:
+
+- Let etter et kjent NP-komplett problem som er et spesialtilfelle av ditt problem. Da gjør
+  reduksjonen nesten ingenting, som fra SUBSET-SUM til det binære ryggsekkproblemet.
+- Reduser fra et problem av samme slag. Skal problemet velge ut noder uten rekkefølge, er CLIQUE eller
+  VERTEX-COVER et godt sted å starte, og når rekkefølgen betyr noe, HAM-CYCLE. Mellom ulike slags
+  problemer er 3-CNF-SAT ofte det beste, som for CLIQUE og SUBSET-SUM.
+- Bruk store belønninger og straffer. Kostnad 0 på kantene i $G$ og 1 ellers tvinger rundturen i TSP
+  til å bruke bare kantene i $G$.
+- Bygg innretninger, deler av instansen som bare kan brukes på noen få måter, som innretningen for en
+  kant og slakkverdiene i SUBSET-SUM.
+- Reduksjonen må virke for hver instans av det kjente problemet, men instansene den lager, kan ha en
+  fast form. Tallene fra en formel er en helt spesiell mengde, og det er nok.
+
+<Quiz
+  question={"En uavhengig mengde i en urettet graf er en mengde noder der ingen par er naboer. INDEPENDENT-SET spør om en graf har en uavhengig mengde med $k$ noder. Hvilken av disse viser at INDEPENDENT-SET er NP-hardt?"}
+  options={[
+    "En reduksjon fra CLIQUE som gjør $(G, k)$ om til $(\\overline G, k)$",
+    "En reduksjon fra INDEPENDENT-SET til CLIQUE som gjør $(G, k)$ om til $(\\overline G, k)$",
+    "En reduksjon fra VERTEX-COVER som gjør $(G, k)$ om til $(G, k)$",
+    "Ingen reduksjon trengs, fordi INDEPENDENT-SET er i NP",
+  ]}
+  answer={0}
+  explanation={"En mengde er uavhengig i $\\overline G$ nøyaktig når den er en klikk i $G$, så $(G, k)$ og $(\\overline G, k)$ har samme svar, og $\\overline G$ bygges på $O(V^2)$ tid. Reduksjonen går fra det kjente NP-komplette problemet til det nye, så en reduksjon til CLIQUE viser ingenting om hardhet. Fra VERTEX-COVER virker det også, men da må $k$ bli $|V| - k$, fordi $C$ er et nodedekke nøyaktig når nodene utenfor $C$ er en uavhengig mengde. At et problem er i NP, betyr ikke at det er vanskelig."}
+/>
+
+<Example label="Eksamensoppgave" title="Landsbyer i et spill">
+<ExamRef id="2025-aug-kont" task="7" />
+
+Din venn Gløgsund spiller et spill, der hun utforsker en verden, og skal innom et sett med landsbyer.
+Hun ønsker å utforske alle landsbyene så effektivt som mulig, og mener det blir omtrent som
+handelsreiseproblemet (the traveling-salesperson problem, TSP).
+
+Hun er usikker på om det er fullt så vanskelig, riktignok, av to grunner:
+
+1. Det er snakk om et spesialtilfelle, der noder $u, v$ er punkter i planet, og kostnaden $c(u, v)$ er
+   avstanden i rett linje mellom dem.
+2. I TSP er det forbudt å besøke en node flere ganger, men her kan hun jo gjøre som hun vil.
+
+Hun spør sin venn Klokland, som også er litt usikker. Hun kan fortelle at det første punktet nok ikke
+hjelper; det betyr bare at det er snakk om såkalt euklidsk TSP, som fortsatt er NP-hardt. Men det andre
+punktet er hun ikke sikker på.
+
+Hjelp Gløgsund, ved å enten finne en effektiv algoritme for problemet, eller ved å bruke en reduksjon til
+å vise at det er NP-hardt. Forklar svaret ditt.
+
+<Solution>
+Problemet er fortsatt NP-hardt. Avstander i rett linje oppfyller trekantulikheten: å gå rett fra $u$ til
+$v$ er aldri lengre enn å gå innom en annen landsby på veien. En rute som besøker en landsby flere ganger,
+kan derfor hoppe over hvert ekstra besøk uten å bli lengre, og den korteste ruten der gjentatte besøk er
+lov, er like lang som den korteste rundturen. Reduksjonen fra euklidsk TSP gjør altså ingenting: de samme
+punktene og den samme grensen $k$ gir samme svar. Euklidsk TSP er NP-hardt, så Gløgsunds problem er det
+også. Med vilkårlige kostnader holder ikke dette, fordi en omvei innom en annen node da kan være billigere.
+
+<Answer>NP-hardt. Med avstander i planet lønner det seg aldri å besøke en landsby to ganger, så problemet
+har samme svar som euklidsk TSP, og reduksjonen fra euklidsk TSP gjør ingenting med instansen.</Answer>
+</Solution>
+</Example>
+
+<KeyTakeaways>
+
+- Et bevis for at $Q$ er NP-komplett viser at $Q$ er i NP, velger et kjent NP-komplett problem $L'$ og beskriver en reduksjon fra $L'$ til $Q$ som tar polynomisk tid og gir samme svar begge veier. Reduksjonen går fra det kjente problemet til $Q$.
+- CIRCUIT-SAT reduseres til SAT med en variabel per ledning, og SAT til 3-CNF-SAT med en variabel per operator, sannhetstabeller og nye variabler som fyller ut disjunksjonene.
+- Fra 3-CNF-SAT går kjeden til CLIQUE med en node per literal, til VERTEX-COVER via komplementet, til HAM-CYCLE med en innretning per kant og til TSP med kostnad 0 og 1. Has-Ham-Cycle viser at den lengste enkle stien er NP-hard.
+- 3-CNF-SAT reduseres også til SUBSET-SUM, med ett siffer per variabel og per disjunksjon. Med vekt lik verdi viser det at det binære ryggsekkproblemet er NP-hardt, og de vanskelige instansene har tall med mange siffer.
+- Nye reduksjoner: let etter et spesialtilfelle, reduser fra et problem av samme slag, bygg innretninger og bruk belønninger og straffer.
+
+</KeyTakeaways>
