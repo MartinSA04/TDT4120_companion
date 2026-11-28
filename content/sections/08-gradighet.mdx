@@ -18,6 +18,13 @@ updated: 2026-10-24
 - Dekod en <Term name="Prefiksfri kode">prefiksfri kode</Term> med kodetreet, lag en <Term name="Huffman-kode">Huffman-kode</Term> med Huffman, og forklar hvorfor koden er optimal.
 </LearningGoals>
 
+<ExamText>
+
+En grådig algoritme bygger svaret ett valg om gangen og ser aldri tilbake. Den slipper å løse
+delinstansene for alle valgene, som dynamisk programmering må, men den gir ikke alltid riktig svar.
+
+</ExamText>
+
 Fire grupper vil bruke det samme grupperommet, og bare én kan være der om gangen. Den første vil ha
 rommet fra 3 til 8, den andre fra 2 til 9, den tredje fra 6 til 9 og den fjerde fra 8 til 13. Den
 første og den fjerde kan begge få rommet, siden den fjerde begynner når den første er ferdig, og
@@ -32,6 +39,21 @@ riktig svar, og det vanskelige er å vise når de gjør det. Rommet kan også fo
 den som slutter først», og den gir alltid flest mulig grupper.
 
 ## Aktivitetsutvalg
+
+<ExamText>
+
+En aktivitet $a_i$ går fra starttiden $s_i$ til sluttiden $f_i$, i det halvåpne intervallet
+${[s_i, f_i)}$. Aktivitetsutvalg er problemet å velge flest mulig aktiviteter der ingen to
+overlapper. Reglene «starter først» og «kortest først» taper på noen instanser.
+
+Aktiviteten $a_m$ som slutter først, overlapper ingenting når den byttes inn for den første
+aktiviteten $a_j$ i en optimal løsning, fordi ${f_m \le f_j}$ og resten av løsningen starter ved
+$f_j$ eller senere. Resten av en optimal løsning med $a_m$ ligger i $S_m$, så et største utvalg fra
+$S_m$ sammen med $a_m$ er optimalt. Med aktivitetene sortert etter sluttid ser
+Recursive-Activity-Selector og Greedy-Activity-Selector på hver aktivitet én gang og bruker
+$\Theta(n)$. Sorteringen koster $O(n \lg n)$.
+
+</ExamText>
 
 En aktivitet $a_i$ har en starttid $s_i$ og en sluttid $f_i$, og bruker rommet i det halvåpne
 intervallet ${[s_i, f_i)}$. Halvåpent betyr at en aktivitet som starter når en annen slutter, ikke
@@ -148,6 +170,7 @@ som en løkke. Greedy-Activity-Selector går gjennom aktivitetene én gang i rek
 husker i $k$ den siste aktiviteten den valgte:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Greedy-Activity-Selector(s, f, n)
 1  A = {a₁}
@@ -193,6 +216,19 @@ $O(n \lg n)$ og gjennomgangen $\Theta(n)$.
 </Example>
 
 ## Når grådighet gir riktig svar
+
+<ExamText>
+
+Med grådighetsegenskapen og optimal delstruktur viser induksjon over størrelsen på instansen at en
+grådig algoritme er riktig. Induksjonshypotesen sier at algoritmen gir en optimal løsning på
+delinstansen valget etterlater, og optimal delstruktur sier at valget sammen med den løsningen er optimalt.
+
+Grådighetsegenskapen vises som regel med et utvekslingsargument. Da tar du en vilkårlig optimal
+løsning, bytter ett av valgene med det grådige og viser at løsningen fortsatt er lovlig og ikke blir
+dårligere. Med et forsprangsargument bygger du i stedet den grådige løsningen og en vilkårlig annen
+løsning side om side og viser at den grådige aldri ligger bak.
+
+</ExamText>
 
 Aktivitetsutvalg viser mønsteret grådige algoritmer følger. Algoritmen tar et valg som ser best ut
 her og nå, uten å løse noen delinstans først. Valget etterlater én delinstans, og den løses på samme
@@ -294,6 +330,21 @@ valget gir en optimal løsning. Det er optimal delstruktur, og den må vises i t
 
 ## Det kontinuerlige ryggsekkproblemet
 
+<ExamText>
+
+I det binære ryggsekkproblemet har gjenstand $i$ verdien $v_i$ og vekten $w_i$, sekken tåler $W$, og
+hver gjenstand er med eller ikke med. I det kontinuerlige ryggsekkproblemet kan du ta med en andel
+mellom 0 og 1 av hver gjenstand og få samme andel av verdien.
+
+Kiloprisen er ${v_i / w_i}$. Verdien blir aldri mindre når du bytter en kilo av en gjenstand med en
+kilo av en gjenstand med høyere kilopris. Når gjenstanden med høyest kilopris er lagt i, er resten av
+sekken en mindre sekk med de andre gjenstandene. Sorteringen etter kilopris tar $O(n \lg n)$, og
+fyllingen etterpå $O(n)$.
+
+Det binære problemet har optimal delstruktur og løses med dynamisk programmering.
+
+</ExamText>
+
 I <Term name="Det binære ryggsekkproblemet">det binære ryggsekkproblemet</Term> har gjenstand $i$
 verdien $v_i$ og vekten $w_i$, sekken tåler $W$, og hver gjenstand er med eller ikke med. I
 <Term name="Det kontinuerlige ryggsekkproblemet">det kontinuerlige ryggsekkproblemet</Term> kan du ta
@@ -382,6 +433,25 @@ gjenstand 3 gir ${12 \cdot 3 = 36}$. Sekken er full, og gjenstand 2 kommer ikke 
 </Example>
 
 ## Huffman-koder
+
+<ExamText>
+
+I en prefiksfri kode er ingen kodeord starten på et annet, så den kodede teksten kan leses fra
+starten. En kode er prefiksfri nøyaktig når alle tegnene står i løvnoder i kodetreet $T$. Lengden av
+kodeordet til tegnet $c$ er dybden $d_T(c)$, og den kodede teksten er
+${B(T) = \sum_{c \in C} c.\mathit{freq} \cdot d_T(c)}$ bits, der $C$ er alfabetet og $c.\mathit{freq}$
+er frekvensen til $c$. I Decode-PFC er $C$ den kodede teksten.
+
+Med en binær min-haug som $Q$ gjør hver av de ${n - 1}$ rundene tre køoperasjoner på $O(\lg n)$, så
+Huffman bruker $O(n \lg n)$.
+
+I et optimalt kodetre kan de to sjeldneste tegnene $x$ og $y$ bytte plass med to søsken nederst uten
+at teksten blir lengre, fordi et sjeldnere tegn flyttes ned og et vanligere opp. La $T'$ være et
+kodetre der $x$ og $y$ er slått sammen til et nytt tegn $z$. Når $z$ får barna $x$ og $y$, blir $T'$
+et kodetre $T$ med ${B(T) = B(T') + x.\mathit{freq} + y.\mathit{freq}}$, så et optimalt $T'$ gir et
+optimalt $T$.
+
+</ExamText>
 
 ### Kortere kodeord for vanlige tegn
 

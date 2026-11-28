@@ -18,6 +18,14 @@ updated: 2026-10-24
 - Forklar hvorfor $\Theta(nW)$ for det binære ryggsekkproblemet ikke er polynomisk kjøretid.
 </LearningGoals>
 
+<ExamText>
+
+En rekursiv løsning som løser de samme delinstansene om og om igjen, kan bruke eksponentiell tid.
+Dynamisk programmering dekomponerer på samme måte, men lagrer hvert delsvar, så hver delinstans
+løses én gang.
+
+</ExamText>
+
 En butikk kapper stålstaver i biter og selger bitene etter lengde: 2 cm koster 5 kr, 6 cm
 koster 17 kr, og en hel stav på 8 cm koster 20 kr. Kappet i 2 og 6 cm gir den samme staven
 22 kr. Den beste kappingen kan finnes rekursivt: prøv alle lengder på den første biten, og
@@ -31,6 +39,15 @@ finnes 41 forskjellige lengder. Dynamisk programmering dekomponerer som før og 
 delsvar, så hver delinstans løses én gang.
 
 ## Stavkapping
+
+<ExamText>
+
+En bit med lengde $i$ cm selges for $p_i$ kroner, og $r_n$ er den største totalprisen en stav på
+$n$ cm kan gi. Hvis den første biten har lengde $i$, skal resten på ${n - i}$ cm kappes best mulig,
+fordi en dårligere kapping av resten kunne byttes mot den beste og gi høyere totalpris. Cut-Rod
+prøver hver lengde på den første biten og kaller seg selv på resten.
+
+</ExamText>
 
 En stav på $n$ cm kan kappes i biter med hele centimeter, og en bit med lengde $i$ selges for
 $p_i$ kroner. Oppgaven er å finne den største totalprisen $r_n$ staven kan gi. Prisene i denne
@@ -83,6 +100,15 @@ den starter på ${-\infty}$ så den første kandidaten alltid tar over.
 
 ## Det samme kallet mange ganger
 
+<ExamText>
+
+Rekursjonstreet til Cut-Rod har én node per kall. Treet for $n$ er treet for ${n - 1}$ med én kopi
+til av treet for ${n - 1}$ hengt under rota, så antall kall dobles hver gang $n$ øker med 1.
+Delinstansene er overlappende når flere instanser bygger på den samme delinstansen, direkte eller
+gjennom andre. I splitt og hersk, som i Merge-Sort, overlapper de ikke.
+
+</ExamText>
+
 Cut-Rod er riktig, men treg. Simuleringen tegner
 <Term name="Rekursjonstre">rekursjonstreet</Term>: hvert kall er en node, med kallet på $n$ øverst
 og kallene det gjør, på ${n - 1}$, ${n - 2}$, …, $0$, under seg.
@@ -119,6 +145,16 @@ Cut-Rod gjør $2^n$ kall, men det finnes bare ${n + 1}$ forskjellige delinstanse
 </Callout>
 
 ## Memoisering
+
+<ExamText>
+
+Memoisering lagrer svaret på hvert kall i en tabell, og hvert kall ser i tabellen før det regner.
+Memoisering regner ovenfra og ned, fra hele instansen til delinstansene den trenger.
+Memoized-Cut-Rod løser hver lengde $k$ én gang, med $k$ kall, så den bruker $\Theta(n^2)$ tid. En
+rekursiv prosedyre der svaret bare avhenger av argumentene, kan memoiseres med en hashtabell med
+argumentene som nøkkel.
+
+</ExamText>
 
 Når et kall på lengde $k$ har regnet ut svaret, er svaret det samme neste gang $k$ kalles. Lagre
 det i en tabell ${r[0 : n]}$, og la hvert kall se i tabellen før det regner. Det kalles
@@ -206,6 +242,15 @@ $S$ har. Svaret er $|S|!$, som en løkke med $|S|$ multiplikasjoner regner ut.
 
 ## Delinstansgrafen
 
+<ExamText>
+
+Med lagring løses hver node én gang, og hver pil inn i en node er ett oppslag. For stavkapping er
+nodene lengdene 0 til $n$, med en pil fra hver kortere lengde til hver lengre, så ${n + 1}$ noder og
+${n(n + 1)/2}$ piler gir $\Theta(n^2)$. En ring betyr at en instans bygger på seg selv. Hver
+kjede av piler bakover må også ende i et grunntilfelle. Læreboka tegner pilene den andre veien.
+
+</ExamText>
+
 Velg «delinstansgraf» etter «med lagring» i simuleringen. Kallene på samme lengde glir sammen
 til én node, og hver strek i treet med lagring blir en pil fra delinstansen til instansen som
 bygger på den. Tegningen kalles <Term name="Delinstansgraf">delinstansgrafen</Term>: én node per
@@ -242,6 +287,14 @@ piler.
 />
 
 ## Nedenfra og opp
+
+<ExamText>
+
+Bottom-Up-Cut-Rod løser lengdene i rekkefølgen $0, 1, \ldots, n$, så alle de kortere lengdene står
+i $r$ når $r[j]$ regnes ut. Bottom-Up-Cut-Rod bruker $\Theta(n^2)$ tid, som memoisering. Nedenfra og opp slipper kostnaden ved
+kallene og har ofte en mindre konstant. Memoisering løser bare delinstansene som trengs.
+
+</ExamText>
 
 Memoisering beholder rekursjonen, og kallene bestemmer rekkefølgen. Delinstansgrafen gir en
 enklere rekkefølge: løs delinstansene slik at hver kommer etter alle den bygger på. For
@@ -288,6 +341,15 @@ nedenfra og opp i en rekkefølge der hver delinstans kommer etter alle den bygge
 </Callout>
 
 ## Selve kappingen
+
+<ExamText>
+
+Extended-Bottom-Up-Cut-Rod lagrer også valget $s[j]$, lengden på den første biten i en best mulig
+kapping av lengde $j$. Print-Cut-Rod-Solution skriver ut $s[n]$ og fortsetter med lengden
+${n - s[n]}$ som er igjen, helt til lengden er 0. Hvert steg tilbake er ett oppslag i $s$, og
+ingenting regnes ut på nytt.
+
+</ExamText>
 
 $r[n]$ er den beste totalprisen, men ikke kappingen som gir den. Den kan leses av hvis tabellen
 også lagrer valget: $s[j]$ er lengden på den første biten i en best mulig kapping av lengde $j$.
@@ -343,6 +405,17 @@ per valg, uten å løse noe på nytt.
 </Example>
 
 ## Dynamisk programmering
+
+<ExamText>
+
+Uten overlapp brukes hvert delsvar én gang, og lagringen sparer ingenting. Med optimal delstruktur
+gir det beste valget en optimal løsning når delinstansene er løst optimalt, så induksjon over
+delinstansene viser at svaret er riktig. Den korteste veien har optimal delstruktur, fordi en
+kortere delvei kunne byttes inn og gi en kortere vei. Den lengste veien som ikke går gjennom samme
+kryss to ganger, har det ikke. Veiene i figur 2 er de lengste fra 1 til 2 og fra 2 til 4, og satt
+sammen går de gjennom 1, 3 og 4 to ganger.
+
+</ExamText>
 
 Metoden du har brukt på stavkappingen, er
 <Term name="Dynamisk programmering">dynamisk programmering</Term>: dekomponer rekursivt som før, og lagre hvert delsvar, så hver delinstans løses én gang. Navnet
@@ -427,6 +500,18 @@ Print-Cut-Rod-Solution.
 </Example>
 
 ## Lengste felles delsekvens
+
+<ExamText>
+
+En delsekvens er det som står igjen når null eller flere bokstaver strykes uten at rekkefølgen
+endres. En felles delsekvens som er så lang som mulig, er en lengste felles delsekvens, LCS. For
+ordene $X$ med $m$ bokstaver og $Y$ med $n$ bokstaver er $c[i, j]$ lengden av en LCS av de $i$
+første bokstavene i $X$ og de $j$ første i $Y$. Linjene i figur 3 krysser ikke, så hvis de siste
+bokstavene er ulike, kan ikke begge ha en linje. Hvis de er like, kan en linje fra den ene til en
+tidligere bokstav alltid flyttes til den andre. LCS-Length gjør konstant arbeid i hver av de
+${(m + 1)(n + 1)}$ cellene og bruker $\Theta(mn)$ tid, og Print-LCS bruker ${O(m + n)}$.
+
+</ExamText>
 
 En delsekvens av et ord er det som står igjen når null eller flere bokstaver strykes, uten at
 rekkefølgen endres: «teste» er en delsekvens av både «fotfeste» og «tresteg». En felles
@@ -561,6 +646,17 @@ Fyll tabellen rad for rad som LCS-Length, og les $A$ og $B$ av med pilene som Pr
 </Example>
 
 ## Det binære ryggsekkproblemet
+
+<ExamText>
+
+Du har $n$ gjenstander. Gjenstand $i$ veier $w_i$ og er verdt $v_i$, og sekken tåler en totalvekt
+på $W$, kapasiteten. Hver gjenstand er med eller ikke med, og du vil ha størst mulig totalverdi.
+$K[i, j]$ er den største verdien med gjenstandene 1 til $i$ og kapasitet $j$. Veien tilbake fra $K[n, W]$ går rett opp når ${K[i, j] = K[i - 1, j]}$. Ellers er
+gjenstand $i$ med, og veien går til ${K[i - 1, j - w_i]}$. Knapsack′ gjør konstant arbeid i
+hver av de ${(n + 1)(W + 1)}$ cellene og bruker $\Theta(nW)$ tid, så hver ekstra bit i $W$ dobler
+tabellen.
+
+</ExamText>
 
 Du skal på tur og har $n$ gjenstander å velge mellom. Gjenstand $i$ veier $w_i$ og er verdt $v_i$
 for deg, og sekken tåler en totalvekt på $W$, kapasiteten. Vektene og kapasiteten er positive

@@ -20,6 +20,12 @@ updated: 2026-10-20
 
 </LearningGoals>
 
+<ExamText>
+
+Oppslag på indeks i en tabell tar konstant tid, men å finne en nøkkel i en usortert tabell eller en lenket liste tar lineær tid. En hashtabell finner nøkkelen i forventet konstant tid, og en tabell som dobles når den er full, koster amortisert konstant tid per innsetting.
+
+</ExamText>
+
 Du har en Python-liste med en million brukernavn og skal sjekke en million nye navn
 mot den, ett om gangen, med `navn in brukere`. Python sammenligner da navnet med
 elementene i lista ett etter ett, til det finner navnet eller kommer til slutten. Et
@@ -30,6 +36,14 @@ er gjort på en brøkdel av et sekund. Navnene er de samme, og koden er den samm
 bortsett fra én linje. Det eneste som er endret, er hvordan navnene ligger i minnet.
 
 ## Tabeller i minnet
+
+<ExamText>
+
+En tabell ligger i en sammenhengende blokk av celler i minnet. Den starter på adressen $a$, hvert element tar $b$ byte, og første indeks er $s$. Maskinen finner element $i$ ved å regne ut adressen og lese cellen, like fort for alle $i$. Adressen sier ikke hvor en verdi ligger, så et søk må lese elementene ett etter ett. En peker er en variabel som inneholder en adresse.
+
+En matrise $M$ med $r$ rader og $c$ kolonner kan lagres radvis. Foran $M[i, j]$ ligger da $i - 1$ hele rader og $j - 1$ elementer i rad $i$, så $M[i, j]$ er element nummer $c(i - 1) + (j - 1) + 1$. Kolonnevis er $M[i, j]$ element nummer $r(j - 1) + (i - 1) + 1$.
+
+</ExamText>
 
 Minnet er en lang rekke celler, og hver celle har et nummer, adressen sin. I figur 1
 er hver celle et ord på fire byte, så adressen øker med 4 fra én celle til den neste.
@@ -114,6 +128,12 @@ måtene kan utvides til flere dimensjoner.
 />
 
 ## Stakker og køer
+
+<ExamText>
+
+En stakk tar ut elementet som kom sist, og en kø tar ut det som kom først. I stakken ${S[1 : n]}$ er $S.top$ antall elementer og plassen til det øverste. I køen ${Q[1 : n]}$ er $Q.head$ plassen til den første og $Q.tail$ den ledige plassen bak den siste. Begge endene av køen flytter seg, så ingen elementer flyttes. Pop og Dequeue flytter bare en indeks, og verdien står igjen i tabellen. Køen er tom når $Q.head = Q.tail$. Fylte køen alle $n$ plassene, ville $Q.tail$ landet på $Q.head$, så køen rommer høyst $n - 1$ elementer.
+
+</ExamText>
 
 En stakk og en kø tar ut ett element om gangen, i en rekkefølge de bestemmer selv. En
 stakk tar ut det som kom sist, som en stabel tallerkener der du bare får tak i den
@@ -273,6 +293,12 @@ $Q.tail$ én plass til høyre:
 
 ## Dynamiske mengder
 
+<ExamText>
+
+En dynamisk mengde $S$ er en samling elementer der hvert element $x$ har en nøkkel $x.key$. Search$(S, k)$ finner et element med nøkkelen $k$, Insert$(S, x)$ setter inn $x$, og Delete$(S, x)$ tar ut elementet $x$ uten å lete etter det. Når nøklene kan ordnes, kommer Minimum, Maximum, Successor og Predecessor i tillegg. I en usortert tabell med $n$ elementer legger Insert elementet bakerst, og Delete flytter det bakerste elementet inn i plassen til $x$. I en sortert tabell finner Search nøkkelen ved å halvere tabellen, mens Insert og Delete må flytte elementene bak for å holde rekkefølgen.
+
+</ExamText>
+
 Stakken og køen bestemmer selv hvilket element du får ut. Ofte trenger du noe annet: en
 samling elementer der du kan søke etter et bestemt element, sette inn nye og slette.
 Hvert element $x$ har en nøkkel, $x.key$, som du søker etter, og ofte annen
@@ -307,6 +333,12 @@ Delete må flytte elementene bak for å holde rekkefølgen. Den usorterte tabell
 treg til å søke, og den sorterte er treg til å sette inn.
 
 ## Lenkede lister
+
+<ExamText>
+
+I en lenket liste med $n$ elementer ligger hvert element i sin node, hvor som helst i minnet. Hver node $x$ har en peker $x.next$ til den neste, og i en dobbeltlenket liste også $x.prev$ til den forrige. Lista er en peker $L.head$ til den første noden. Adressen til en node står bare i noden foran, så List-Search går én node om gangen. Skal du slette en nøkkel, må du finne noden med List-Search først, og slettingen koster da $\Theta(n)$ til sammen. List-Delete når noden foran gjennom $x.prev$. I en enkeltlenket liste måtte du lete etter den fra $L.head$, i lineær tid. List-Prepend og List-Insert setter først pekerne i den nye noden og kobler den inn i lista til slutt.
+
+</ExamText>
 
 En lenket liste gir opp adresseregningen. Elementene ligger hvor som helst i minnet,
 hvert i sin node, og hver node $x$ har en peker til den neste, $x.next$. I en
@@ -432,6 +464,14 @@ minne.</Answer>
 </Example>
 
 ## Hashtabeller
+
+<ExamText>
+
+Direkte adressering legger elementet med nøkkel $k$ i $T[k]$ og trenger en plass for hver nøkkel som kan forekomme. En hashtabell har en tabell ${T[0 : m - 1]}$ med $m$ plasser og en hashfunksjon $h$ som regner ut plassen $h(k)$ fra nøkkelen $k$. To nøkler kan få samme plass, en kollisjon. Med kjeding holder hver plass en dobbeltlenket liste, og innsetting og sletting er List-Prepend og List-Delete på lista, i konstant tid. Uavhengig uniform hashing betyr at hver nøkkel havner på hver plass med like stor sannsynlighet, uavhengig av de andre. Med $n$ elementer i tabellen har hver liste da i snitt $\alpha = n/m$ elementer, og $\alpha$ kalles belastningsfaktoren.
+
+En god hashfunksjon gir alltid samme plass for samme nøkkel, regnes ut i konstant tid og sprer nøklene like jevnt som om hver nøkkel fikk en tilfeldig plass. I multiplikasjonsmetoden er $A$ en konstant mellom 0 og 1, og $kA \bmod 1$ er desimaldelen av $kA$. Når nøklene er kjent på forhånd og aldri endres, gir perfekt hashing hver nøkkel sin egen plass, så et søk leser høyst ett element.
+
+</ExamText>
 
 Ingen av strukturene så langt finner en nøkkel i konstant tid. Tabellen finner et
 element i konstant tid bare når du kjenner indeksen. Det gir en idé: la nøkkelen være
@@ -640,6 +680,14 @@ i samme liste, og søket tar $\Theta(n)$.
 
 ## Tabeller som vokser
 
+<ExamText>
+
+Innsettingen i linje 10 koster 1, og hvert element som kopieres i linje 6, koster 1. Kopieringen skjer ved kapasitetene 1, 2, 4 og så videre opp til den største toerpotensen $2^j < n$, så $n$ innsettinger kopierer $2^{j + 1} - 1 < 2n$ elementer. Vokser tabellen med et fast antall plasser om gangen, kopieres hele tabellen med faste mellomrom, og $n$ innsettinger koster $\Theta(n^2)$. En hashtabell som vokser, må sette hvert element inn på nytt, fordi en ny $m$ gir en ny hashfunksjon.
+
+Multipop$(S, k)$ tar av opptil $k$ elementer fra stakken $S$. Et element kan bare poppes etter at det er pushet, så $n$ operasjoner Push, Pop og Multipop på en tom stakk koster $O(n)$, amortisert $O(1)$ per operasjon.
+
+</ExamText>
+
 Stakken, køen og hashtabellen har så langt hatt fast størrelse. Blir stakken full, gir
 Push overflow, og i en hashtabell med fast $m$ vokser $\alpha = n/m$ med $n$, så
 søket mister den konstante tiden. En Python-liste har ikke noe slikt tak: `append`
@@ -781,6 +829,7 @@ $S$ som starter tom og har plass til $n$ elementer, og før hvert nytt element p
 den alle elementene på toppen som er mindre:
 
 <CodeBlock
+  exam
   lang="text"
   code={`for i = 1 to n
     while not Stack-Empty(S) and S[S.top] < A[i]

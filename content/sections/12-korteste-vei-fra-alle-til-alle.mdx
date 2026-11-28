@@ -18,6 +18,15 @@ updated: 2026-11-01
 - Forklar Transitive-Closure, som finner den <Term name="Transitiv lukning">transitive lukningen</Term>, og hvordan den henger sammen med Floyd-Warshall.
 </LearningGoals>
 
+<ExamText>
+
+Korteste vei fra alle til alle er problemet å finne avstanden $\delta(i, j)$, vekten til en korteste
+vei fra $i$ til $j$, for hvert par av noder i en vektet, rettet graf. Floyd-Warshall løser problemet
+med dynamisk programmering, også når noen vekter er negative, så lenge grafen ikke har negative
+sykler.
+
+</ExamText>
+
 Fra Bergen til Tromsø går det ikke noe direktefly. Den billigste reisen går via Trondheim og Bodø og
 koster $1200 + 600 + 500 = 2300$ kr. Reisen via Oslo koster $700 + 1800 = 2500$ kr.
 
@@ -27,6 +36,16 @@ $5^3 = 125$ sammenligninger, én for hvert valg av fra-flyplass, til-flyplass og
 mellomlande i.
 
 ## Én kjøring fra hver node
+
+<ExamText>
+
+Å kjøre en algoritme for korteste vei fra én til alle fra hver av de $n = |V|$ nodene gjør mye av
+det samme arbeidet flere ganger. En korteste vei fra $i$
+til $j$ som går innom $k$, slutter med en korteste vei fra $k$ til $j$, som kjøringen fra $k$ også
+finner. Dynamisk programmering regner ut den korteste veien fra $k$ til $j$ én gang og slår den opp
+hver gang en lengre sti trenger den.
+
+</ExamText>
 
 Du har allerede algoritmer som finner de korteste veiene fra én node til alle de andre. Kjør en av
 dem fra hver av de $n = |V|$ nodene, og du har hele tabellen. Tiden blir $n$ ganger tiden for én
@@ -43,6 +62,15 @@ gang en lengre sti trenger den. Floyd-Warshall gjør det, og tar $\Theta(V^3)$ o
 vekter.
 
 ## Mellomlandinger
+
+<ExamText>
+
+Nodene har nummer fra 1 til $n$. En mellomnode på en sti er en node som verken er start eller slutt
+på stien. $D^{(k)} = (d^{(k)}_{ij})$ er tabellen i simuleringen med verdien $k$. Med $k = 0$ har stien bak
+$d^{(0)}_{ij}$ ingen mellomnoder og derfor høyst én kant, og med $k = n$ får stien gå innom alle
+nodene.
+
+</ExamText>
 
 Floyd-Warshall bygger tabellen opp etter hvilke noder stiene får gå innom. På flykartet betyr det
 hvilke flyplasser du får mellomlande i. Flyplassene har nummer fra sør til nord: Oslo er 1, Bergen 2,
@@ -110,6 +138,15 @@ $d^{(k)}_{ij}$ er vekten til den korteste stien fra $i$ til $j$ som bare går in
 
 ## Med eller uten k
 
+<ExamText>
+
+Når grafen ikke har negative sykler, kan den korteste stien fra $i$ til $j$ med mellomnoder blant
+$1, \ldots, k$ velges enkel, så den går innom $k$ høyst én gang. Hvis den går innom $k$, har delene
+fra $i$ til $k$ og fra $k$ til $j$ derfor mellomnodene sine blant $1, \ldots, k - 1$. Hver del er den korteste stien med
+den begrensningen, fordi en kortere del ville gitt en kortere sti fra $i$ til $j$.
+
+</ExamText>
+
 Anta at du kjenner alle verdiene i $D^{(k-1)}$ og vil finne $d^{(k)}_{ij}$. Se på den korteste
 stien $p$ fra $i$ til $j$ der alle mellomnodene er blant $1, \ldots, k$. Enten går $p$ utenom $k$,
 eller så går den innom $k$. Figur 1 viser de to tilfellene.
@@ -155,10 +192,21 @@ Den korteste stien fra $i$ til $j$ med mellomnoder blant $1, \ldots, k$ går ent
 
 ## Floyd-Warshall
 
+<ExamText>
+
+Løkka over $k$ må ligge ytterst, fordi $d^{(k)}_{ij}$ trenger $d^{(k-1)}_{ik}$ og $d^{(k-1)}_{kj}$,
+og de er ferdige først når hele $D^{(k-1)}$ er ferdig. Rekkefølgen på løkkene over $i$ og $j$
+spiller ingen rolle. Hver celle tar konstant tid, så $n$ tabeller med $n^2$ celler gir
+$\Theta(n^3)$, og konstantleddet er lite, fordi koden bare er tre løkker. Når grafen har få kanter og
+ingen negative vekter, er Dijkstra fra hver node raskere.
+
+</ExamText>
+
 Rekurrensen gir én tabell $D^{(k)}$ for hver $k$, og hver celle i $D^{(k)}$ bruker bare celler fra
 $D^{(k-1)}$. Floyd-Warshall fyller ut tabellene med $k$ i den ytterste løkka:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Floyd-Warshall(W, n)
 1  D(0) = W
@@ -208,6 +256,16 @@ negative vekter. I en graf med få kanter er Dijkstra fra hver node raskere, nå
 />
 
 ## Én tabell og forgjengere
+
+<ExamText>
+
+Med én tabell går plassen ned fra $\Theta(n^3)$ til $\Theta(n^2)$. Rad $k$ og kolonne $k$ står stille
+i runde $k$ fordi $d_{kk} = 0$ når grafen ikke har negative sykler. $\pi_{ij}$ i forgjengermatrisen
+$\Pi$ er noden foran $j$ på den korteste stien fra $i$ til $j$ som er funnet så langt, og nil når
+$i = j$ eller ingen sti er funnet. Floyd-Warshall′ starter med $D = W$ og $\pi_{ij} = i$ for hver
+kant $(i, j)$.
+
+</ExamText>
 
 Floyd-Warshall trenger ikke en ny tabell for hver $k$. I runde $k$ leser cellen $(i, j)$ bare seg
 selv og $d_{ik}$ og $d_{kj}$, altså celler i rad $k$ og kolonne $k$, og de cellene endrer seg ikke i
@@ -305,6 +363,16 @@ fra $k$, altså $\pi^{(k-1)}_{kj}$. $\pi^{(k-1)}_{ik}$ er noden foran $k$ på st
 
 ## Stien fra forgjengerne
 
+<ExamText>
+
+Kantene $(\pi_{ij}, j)$ fra rad $i$ i $\Pi$ danner et korteste-vei-tre med rot i $i$, akkurat som
+forgjengerne $v.\pi$ fra én startnode. Print-All-Pairs-Shortest-Path$(\Pi, i, j)$ går bakover langs
+rad $i$, fra $j$ til $\pi_{ij}$ og videre, til den kommer til $i$, og skriver at ingen sti finnes hvis
+den møter nil. Den er rekursiv og skriver ut nodene når rekursjonen returnerer, så nodene kommer ut i
+rekkefølge fra $i$ til $j$.
+
+</ExamText>
+
 Kantene $(\pi_{ij}, j)$ fra rad $i$ i $\Pi$ danner et
 <Term name="Korteste-vei-tre">korteste-vei-tre</Term> med rot i $i$, akkurat som forgjengerne
 $v.\pi$ fra én startnode. Figur 2 viser rad 2 når Floyd-Warshall er ferdig med
@@ -337,6 +405,17 @@ $\pi_{24} = 2$, og skriver ut 2 4 1 5.
 
 ## Negative sykler
 
+<ExamText>
+
+Hvis en negativ sykel kan nås fra $i$, og $j$ kan nås fra sykelen, finnes det ingen korteste vei fra
+$i$ til $j$, fordi stien blir kortere for hver gang den går rundt sykelen. Grafen har en negativ sykel
+hvis og bare hvis minst én $d_{ii} < 0$ når Floyd-Warshall er ferdig. La $k$ være noden med høyest
+nummer på en negativ sykel som ikke går innom noen node to ganger. For en annen node $i$ på sykelen
+går delene fra $i$ til $k$ og fra $k$ til $i$ bare innom noder med lavere nummer, så $d_{ii}$ blir
+negativ i runde $k$.
+
+</ExamText>
+
 Floyd-Warshall tåler negative vekter, men ikke negative sykler. Rekurrensen bygger på at den
 korteste stien med mellomnoder blant $1, \ldots, k$ kan velges enkel, så den går innom $k$ høyst én
 gang, og én tabell er nok fordi $d_{kk} = 0$. Hvis
@@ -366,6 +445,17 @@ ingen korteste vei fra en node som når sykelen, til en node som sykelen når.
 
 ## Transitiv lukning
 
+<ExamText>
+
+Den transitive lukningen av $G = (V, E)$ er grafen $G^* = (V, E^*)$ der $(i, j) \in E^*$ hvis og bare
+hvis det finnes en sti fra $i$ til $j$ i $G$. Transitive-Closure regner som Floyd-Warshall, med
+sannhetsverdier i stedet for tall. $t^{(k)}_{ij}$ er 1 hvis det finnes en sti fra $i$ til $j$ med
+alle mellomnodene blant $1, \ldots, k$, og 0 ellers. Som Floyd-Warshall tar Transitive-Closure $\Theta(n^3)$, og én tabell er nok. Én bit
+per celle tar mindre plass enn et tall. Bredde-først-søk eller dybde-først-søk fra hver node tar
+$\Theta(V(V + E))$ og er raskere når grafen har få kanter.
+
+</ExamText>
+
 Noen ganger trenger du bare å vite om det finnes en sti fra $i$ til $j$, ikke hvor lang den er. Den
 <Term name="Transitiv lukning">transitive lukningen</Term> av $G = (V, E)$ er grafen
 $G^* = (V, E^*)$ der $(i, j) \in E^*$ hvis og bare hvis det finnes en sti fra $i$ til $j$ i $G$.
@@ -384,6 +474,7 @@ $j$ med alle mellomnodene blant $1, \ldots, k$, og 0 ellers. Den samme delingen 
 med $t^{(0)}_{ij} = 1$ når $i = j$ eller kanten $(i, j)$ finnes, og 0 ellers.
 
 <CodeBlock
+  exam
   lang="text"
   code={`Transitive-Closure(G, n)
 1   let T(0) = (t(0)_ij) be a new n × n matrix

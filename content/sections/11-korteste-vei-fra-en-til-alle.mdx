@@ -19,6 +19,15 @@ updated: 2026-10-24
 - Kjør <Term name="Dijkstra">Dijkstra</Term> for hånd, forklar hvorfor den krever at ingen vekter er negative, og gi kjøretiden med binær haug og med Fibonacci-haug.
 </LearningGoals>
 
+<ExamText>
+
+Korteste-vei-problemet fra én til alle er å finne en korteste vei, en sti med lavest mulig vekt, fra
+en startnode $s$ til hver node i en rettet graf med vekter på kantene. Dag-Shortest-Paths løser
+problemet i en DAG, en rettet graf uten sykler. Bellman-Ford tåler negative vekter, og Dijkstra
+krever at ingen vekter er negative.
+
+</ExamText>
+
 En elbil står ved ei hytte 700 meter over havet. Bilen bruker strøm på flat vei og i motbakke, men i
 en bratt nedoverbakke bremser motoren bilen og lader batteriet. Fra hytta ned til kaia ved fjorden
 bruker bilen minst strøm på en tur som først går 200 meter opp til et skar. Nede ved kaia har bilen
@@ -29,6 +38,19 @@ strømforbruket, sier den at bilen bruker 0 kWh fra hytta til kaia. Bellman-Ford
 svaret, −1 kWh, fordi den tåler at noen strekninger har negativ vekt.
 
 ## Korteste vei
+
+<ExamText>
+
+I grafen $G = (V, E)$ med nodene $V$ og kantene $E$ har kanten $(u, v)$ vekten $w(u, v)$, og vekten
+til en sti er summen av vektene langs den. En negativ sykel er en sykel med negativ vekt, og en sti
+som går rundt den én gang til, blir billigere. Derfor er ${\delta(s, v) = -\infty}$ når $v$ kan nås
+fra en negativ sykel som kan nås fra $s$.
+
+Problemet fra alle til én node $t$ er problemet fra én til alle fra $t$ i grafen med alle kantene
+snudd. For problemet fra én til én finnes det ingen kjent algoritme som i verste fall er raskere enn å
+løse problemet fra én til alle.
+
+</ExamText>
 
 Prøv selv i simuleringen. Tallet i hvert sted er det minste strømforbruket fra hytta dit som du har
 funnet så langt, og et sted du ennå ikke har kjørt til, står på $\infty$. Trykk på en pil for å kjøre
@@ -97,6 +119,18 @@ at det ikke finnes noen korteste vei.
 
 ## Slakking
 
+<ExamText>
+
+Estimatet $v.d$ er den laveste vekten på en sti fra $s$ til $v$ som er funnet så langt, og forgjengeren
+$v.\pi$ er noden foran $v$ på den stien. Når ingen kant kan senke et estimat, er
+${v.d \le u.d + w(u, v)}$ for hver kant $(u, v)$. Uten en negativ sykel som kan nås fra $s$, gir
+summen av ulikhetene langs en korteste vei fra $s$ til $v$ at ${v.d \le \delta(s, v)}$, så
+${v.d = \delta(s, v)}$, og estimatet er riktig. Når alle
+estimatene er riktige, er kantene $(v.\pi, v)$ et korteste-vei-tre, der stien i treet fra $s$ til hver
+node som kan nås, er en korteste vei.
+
+</ExamText>
+
 Hvert trykk i simuleringen «Strøm fra hytta» <Term name="Slakking">slakker</Term> en kant. Å slakke en
 kant kalles også å oppdatere estimatet langs kanten, på engelsk edge relaxation. Algoritmene for
 korteste vei holder et estimat $v.d$ for hver node, den laveste vekten på en sti fra $s$ til $v$ som er
@@ -105,6 +139,7 @@ simuleringen er estimatet. Initialize-Single-Source setter $s.d = 0$ og $v.d = \
 nodene, og Relax slakker kanten $(u, v)$.
 
 <CodeBlock
+  exam
   lang="text"
   code={`Initialize-Single-Source(G, s)
 1  for each vertex v ∈ G.V
@@ -159,6 +194,16 @@ estimat, er alle riktige.
 </Callout>
 
 ## Den siste strekningen
+
+<ExamText>
+
+Delen av en korteste vei til $v$ fram til den siste kanten $(u, v)$ er selv en korteste vei, fordi en
+billigere sti til $u$ ville gitt en billigere sti til $v$. Når ingen negativ sykel kan nås fra $s$,
+er derfor ${\delta(s, v) = \min_{(u, v) \in E} \bigl( \delta(s, u) + w(u, v) \bigr)}$ for hver node
+$v \ne s$. Sti-slakkingsegenskapen gjelder fordi $s.d = 0$ er riktig fra starten, og Relax på hver kant
+langs veien gjør estimatet i neste node riktig.
+
+</ExamText>
 
 En korteste vei til setra ender med én av de tre strekningene inn til setra: fra hytta, fra skaret
 eller fra kaia. Delen fram til den siste strekningen er selv en korteste vei. Hvis det fantes en
@@ -263,6 +308,17 @@ ${5.d = 7}$, og ingen kant etterpå kan senke det.
 </Example>
 
 ## Grafer uten sykler
+
+<ExamText>
+
+I en topologisk rekkefølge går hver kant fra en node tidligere i rekkefølgen til en senere. Når
+Dag-Shortest-Paths kommer til en node, er alle kantene inn til den derfor slakket, og estimatet er
+riktig. Argumentet bruker bare rekkefølgen, så negative vekter går fint. Delinstansgrafen har en pil
+fra hver delinstans til instansen som bygger på den. Avstanden til $v$ bygger på avstandene til
+inn-naboene, så grafen er sin egen delinstansgraf, og Dag-Shortest-Paths løser delinstansene bunn-opp
+i topologisk rekkefølge.
+
+</ExamText>
 
 I en rettet graf uten sykler, en <Term name="DAG">DAG</Term>, kan nodene sorteres topologisk, så hver
 kant går fra en node tidligere i rekkefølgen til en senere. Da går hver sti framover i rekkefølgen.
@@ -373,6 +429,16 @@ ${4.d = 1 + 4 = 5}$. Iterasjon 3 gir ${4.d = -2 + 2 = 0}$, og node 4 har ingen u
 
 ## Bellman-Ford
 
+<ExamText>
+
+Uten en negativ sykel som kan nås fra $s$, har hver node som kan nås, en korteste vei som er en enkel
+sti, en sti som ikke besøker noen node to ganger. Kantene kan slakkes i en hvilken som helst
+rekkefølge i hver runde, og sti-slakkingsegenskapen gir at hver node med en korteste vei på høyst $i$
+kanter er riktig etter runde $i$. Du kan stoppe når en runde ikke endrer noe estimat, fordi neste runde
+ser de samme estimatene, men i verste fall trengs alle rundene.
+
+</ExamText>
+
 Kartet har sykler, så det har ingen topologisk rekkefølge. <Term name="Bellman-Ford">Bellman-Ford</Term>
 slakker i stedet alle kantene, i en hvilken som helst rekkefølge, ${|V| - 1}$ ganger. Det er nok. Hvis
 grafen ikke har en negativ sykel som kan nås fra $s$, har hver node som kan nås fra $s$, en korteste
@@ -464,6 +530,16 @@ hadde $4.d$ blitt 12, men her står 4 og 5 på 8 etter første runde.
 
 ## Negative sykler
 
+<ExamText>
+
+Etter de ${|V| - 1}$ rundene har en negativ sykel som kan nås fra $s$, alltid en kant som kan senke et
+estimat. Ellers ville summen av ulikhetene ${v.d \le u.d + w(u, v)}$ rundt sykelen gi at sykelen har
+vekt minst 0. Det finnes bare endelig mange enkle stier, så en av dem er kortest. Å bytte
+fortegn på alle vektene gjør en lengste enkel sti til en korteste enkel sti, og omvendt, så de to
+problemene er like vanskelige.
+
+</ExamText>
+
 Bellman-Ford oppdager en negativ sykel som kan nås fra $s$. Etter ${|V| - 1}$ runder kan en kant på
 sykelen fortsatt senke et estimat, og da returnerer linje 7 false. Tallene i simuleringen «Strøm fra
 hytta» sank på samme måte med «Feil på kartet». Uten en negativ sykel som kan nås fra $s$, er alle estimatene riktige etter ${|V| - 1}$ runder, ingen kant kan senke noe, og Bellman-Ford
@@ -526,6 +602,18 @@ sti fra $s$ til $t$ kan gå innom en sykel med positiv vekt, fordi den blir en n
 </Example>
 
 ## Dijkstra
+
+<ExamText>
+
+Nodene som ikke er ferdige, står i en min-prioritetskø $Q$ med estimatet som prioritet, og $S$ er
+mengden av ferdige noder. Kanten $(x, y)$ i figur 4 ble slakket da $x$ ble ferdig med riktig estimat,
+og resten av veien har ikke negativ vekt, så
+${u.d \le y.d = \delta(s, y) \le \delta(s, u)}$. Med negative vekter kan en ferdig node senere få et
+lavere estimat, men ut-kantene fra den slakkes ikke igjen. Hver node settes inn i og tas ut av $Q$ én
+gang, og Decrease-Key kalles høyst én gang per kant. MST-Prim har samme form, med vekten av den letteste
+kanten fra noden til treet som prioritet.
+
+</ExamText>
 
 Bellman-Ford slakker hver kant ${|V| - 1}$ ganger. I stepperen for Bellman-Ford er det
 $5 \cdot 14 = 70$ slakkinger, mens fem riktige trykk i simuleringen «Strøm fra hytta» var nok. Hvis

@@ -20,6 +20,13 @@ updated: 2026-10-24
 - Kjør <Term name="Bredde-først-søk">bredde-først-søk</Term> for hånd, forklar hvorfor det finner korteste vei uten vekter, og skriv ut stien med Print-Path.
 </LearningGoals>
 
+<ExamText>
+
+Å traversere en graf er å besøke alle nodene som kan nås fra en startnode. Rekursjonen du kjenner
+fra trær, går i ring når grafen har en sykel, så traverseringen merker hver node den besøker.
+
+</ExamText>
+
 Et gatenett har 11 gater på langs og 11 på tvers, og 121 kryss. Du står i krysset øverst til
 venstre og skal innom hvert kryss. Fremgangsmåten du kjenner fra trær, er å besøke krysset du står i
 og så fortsette rekursivt fra hvert nabokryss etter tur. I et tre virker den, fordi det går bare én
@@ -38,6 +45,15 @@ oppslag i alt. Å traversere en graf er å besøke alle nodene du kan nå fra en
 gjør at hver av dem besøkes én gang.
 
 ## Grafen i minnet
+
+<ExamText>
+
+En graf er ${G = (V, E)}$, med nodene $V$ og kantene $E$. Inne i $O$ og $\Theta$ står $V$ og $E$ for
+antall noder og antall kanter. Nabolista $G.\mathit{Adj}[u]$ har nodene en kant fra $u$ går til, og
+nabomatrisen har 1 i rad $u$ og kolonne $v$ når ${(u, v)}$ er en kant. En traversering gjør $|E|$
+oppslag i nabolistene og ${|V|^2}$ i matrisen.
+
+</ExamText>
 
 I pseudokoden er en graf ${G = (V, E)}$, med nodene $V$ og kantene $E$. Inne i $O$, $\Theta$ og
 $\Omega$ står $V$ og $E$ for antall noder og antall kanter. En traversering trenger bare naboene til
@@ -138,6 +154,15 @@ ${\{1, 3\}}$ og ${\{1, 4\}}$. Ingen node har kant til seg selv, så diagonalen e
 
 ## Traversering
 
+<ExamText>
+
+En hvit node er ikke oppdaget, en grå node er oppdaget, men ikke ferdig, og en svart node er ferdig.
+Traverseringen gjør noden den står i grå, kaller seg selv på hver hvit nabo og gjør så noden svart.
+En node er hvit bare fram til sitt eget kall, så den får høyst ett kall, og hver naboliste leses
+høyst én gang. Hver nabo til en besøkt node blir besøkt, så ingen node som kan nås, blir stående hvit.
+
+</ExamText>
+
 En traversering får en rettet graf $G$ og en startnode $u$, og skal besøke alle nodene som kan nås
 fra $u$ langs kanter. I starten kjenner du bare $u$, og du oppdager naboene til hver node du besøker.
 Gatenettet er en slik graf. Kryssene er nodene, gatestykket mellom to nabokryss er en kant hver vei,
@@ -196,6 +221,16 @@ hvite noder besøkes, blir hver node besøkt én gang, og arbeidet er ${O(V + E)
 </Callout>
 
 ## Dybde-først-søk
+
+<ExamText>
+
+Dybde-først-søk, DFS, går alltid videre fra den nyeste grå noden og snur først når den står fast.
+Starttiden $u.d$ er tiden da $u$ blir grå, og sluttiden $u.f$ er tiden da $u$ blir svart.
+Forgjengeren $v.\pi$ er noden $v$ ble oppdaget fra. Tre-kantene ${(v.\pi, v)}$ fra hvert kall i
+hovedløkka er et traverseringstre, og trærne er til sammen dybde-først-skogen. DFS tar
+${\Theta(V + E)}$, fordi hovedløkka går gjennom alle nodene og hver naboliste leses én gang.
+
+</ExamText>
 
 Traverse′ går alltid videre fra den nyeste noden den har oppdaget, og snur først når den står fast.
 Slik går du gjennom en labyrint med et stykke kritt. Du merker hvert kryss du kommer til. Fra krysset
@@ -356,6 +391,16 @@ sti fra $u$ til $v$ i det øyeblikket $u$ oppdages.
 
 ## Kantklassifisering
 
+<ExamText>
+
+Når DFS ser på ${(u, v)}$, er de grå nodene kjeden av kall fra rota ned til $u$. En grå $v$ er
+derfor en forfader til $u$, og ${(u, v)}$ lukker en sykel med tre-kantene fra $v$ ned til $u$.
+Omvendt gir hver sykel en bakoverkant. Når DFS oppdager den første noden $v$ på sykelen, er resten
+hvit, så noden $u$ foran $v$ blir en etterkommer av $v$ etter hvit-sti-teoremet, og ${(u, v)}$ blir
+en bakoverkant.
+
+</ExamText>
+
 Når DFS-Visit ser på kanten ${(u, v)}$ på linje 5, er $v$ hvit, grå eller svart, og fargen sier hva
 slags kant det er. Figur 4 viser alle ni kantene i grafen fra figur 1 etter DFS, med klassen som
 bokstav.
@@ -403,6 +448,16 @@ bakoverkant.
 </Callout>
 
 ## Topologisk sortering
+
+<ExamText>
+
+En topologisk sortering er en rekkefølge av nodene der $u$ kommer før $v$ for hver kant ${(u, v)}$.
+Den finnes bare i en DAG, en rettet graf uten sykler. I en DAG finner DFS ingen bakoverkant, så når
+DFS ser på ${(u, v)}$, er $v$ hvit eller svart, og i begge tilfeller blir $v$ ferdig før $u$.
+Topological-Sort tar ${\Theta(V + E)}$, fordi den kjører én DFS og bruker konstant tid på hver
+innsetting først i lista.
+
+</ExamText>
 
 Om morgenen må noen klær på før andre. Trusa må på før buksa og skoene, buksa før beltet og skoene,
 og sokkene før skoene. Skjorta må på før beltet og slipset, og beltet og slipset før jakka. Klokka kan
@@ -492,6 +547,18 @@ nodene i synkende sluttid. Starttiden gir ingen slik garanti.
 />
 
 ## Sterke komponenter
+
+<ExamText>
+
+De sterke komponentene er de største mengdene av noder der alle kan nå alle. Etter en DFS på $G$ går
+hver kant mellom to komponenter fra høyere til lavere $f(C)$. ${G^{\mathrm T}}$ er $G$ med alle kantene
+snudd. Den har de samme komponentene, og kantene mellom dem går fra lavere til høyere $f(C)$.
+Hver startnode i den andre runden har høyest sluttid av de hvite nodene, så kantene ut av
+komponenten dens går bare til komponenter som allerede er besøkt. Strongly-Connected-Components tar
+${\Theta(V + E)}$, fordi den kjører to DFS og lager ${G^{\mathrm T}}$ ved å gå gjennom nabolistene én
+gang.
+
+</ExamText>
 
 I en rettet graf er to noder sterkt sammenhengende når hver av dem kan nå den andre langs rettede
 stier. De <Term name="Sterke komponenter">sterke komponentene</Term> er de største mengdene av noder
@@ -584,6 +651,18 @@ til 1.</Answer>
 
 ## Huskelisten
 
+<ExamText>
+
+Huskelista er nodene traverseringen har oppdaget, men ikke er ferdig med, og DFS holder den i
+kallstakken. Med en egen liste tar traverseringen én node om gangen fra lista til lista er tom.
+Hver hvit nabo til noden blir grå og legges på lista, og så blir noden svart. Iter-DFS-Visit bruker
+en stakk og gjør en node grå først når den kommer øverst, som i DFS-Visit, så samme node kan ligge i
+stakken flere ganger.
+Med en binær haug som huskeliste tar hver av de ${O(V + E)}$ operasjonene på lista ${O(\lg V)}$, så
+traverseringen tar ${O((V + E) \lg V)}$.
+
+</ExamText>
+
 Traverse′ og DFS holder <Term name="Huskeliste">huskelista</Term> si i kallstakken. Hver grå node er
 et kall som ikke er ferdig, og nyeste først er regelen kallstakken følger. En traversering kan like
 gjerne holde lista selv. Ta en node fra lista og besøk den: se på alle naboene, og legg hver hvit
@@ -617,6 +696,7 @@ hvilken som helst regel. Et kryss som ikke kan nås fra $s$, blir stående hvitt
 Nyeste først er dybde-først-søk. Med en stakk som huskeliste kan DFS skrives uten rekursjon:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Iter-DFS-Visit(G, s)
 1  for each vertex u ∈ G.V
@@ -664,6 +744,15 @@ korteste vei til hver node.
 </Callout>
 
 ## Bredde-først-søk
+
+<ExamText>
+
+Bredde-først-søk, BFS, er traversering med en FIFO-kø som huskeliste. Køen har aldri en node med større
+avstand foran en node med mindre avstand, så en node med avstand ${k + 1}$ blir oppdaget første gang
+fra en node med avstand $k$. BFS tar ${O(V + E)}$, fordi hver node går gjennom køen høyst én gang og
+hver naboliste leses høyst én gang.
+
+</ExamText>
 
 <Term name="Bredde-først-søk">Bredde-først-søk</Term>, BFS, er traversering med eldste først:
 huskelista er en FIFO-kø. Avstanden ${\delta(s, v)}$ er det minste antallet kanter på en sti fra $s$

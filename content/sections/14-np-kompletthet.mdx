@@ -21,6 +21,13 @@ updated: 2026-11-13
 
 </LearningGoals>
 
+<ExamText>
+
+Å finne den lengste enkle stien i en graf er NP-hardt, og ingen kjenner en polynomisk algoritme for
+problemet. De fleste tror at en slik algoritme ikke finnes.
+
+</ExamText>
+
 I et nyrebytteprogram har hver pasient med seg en giver som vil gi en nyre, men som ikke passer
 til pasienten sin. Når en giver uten egen pasient melder seg, kan programmet starte en kjede:
 giveren gir til en pasient, og giveren som fulgte med den pasienten, gir til den neste. Slik
@@ -35,6 +42,19 @@ stor klasse, NP, og i den klassen er det tusenvis av problemer som ingen har kla
 polynomisk tid.
 
 ## Hvor stor en instans er
+
+<ExamText>
+
+Knapsack′ løser det binære ryggsekkproblemet med $n$ gjenstander og kapasitet $W$ på $\Theta(nW)$
+tid. Kjøretiden er pseudopolynomisk og ikke polynomisk, fordi $W$ bare tar omtrent $\lg W$ bits. En
+koding gjør hver instans om til en bitstreng, og et abstrakt problem blir da et konkret problem. I
+entallssystemet tar $W$ minst $W$ bits, og $\Theta(nW)$ blir polynomisk i størrelsen på instansen. Den kodingen er ikke
+rimelig, fordi et tall tar eksponentielt mer plass enn i totallssystemet.
+
+Delsumproblemet, SUBSET-SUM, spør om noen av tallene i en mengde $S$ av positive heltall har
+summen $t$.
+
+</ExamText>
 
 Knapsack′ løser det <Term name="Det binære ryggsekkproblemet">binære ryggsekkproblemet</Term>
 med $n$ gjenstander og kapasitet $W$ på $\Theta(nW)$ tid, men den er ikke en polynomisk algoritme.
@@ -112,6 +132,18 @@ når ryggsekken kan fylles nøyaktig. $\Theta(|S|\,t)$ er polynomisk når $t$ al
 
 ## P og NP
 
+<ExamText>
+
+Klassen P er språkene som en algoritme avgjør på $O(n^c)$ tid for en konstant $c$, der $n$ er antall
+bits i instansen. En verifikasjonsalgoritme $A(x, y)$ tar en instans $x$ og et sertifikat $y$ og
+svarer 1 når $y$ viser at svaret på $x$ er ja. HAM-CYCLE spør om en urettet graf har en
+Hamilton-sykel, en sykel som går gjennom hver node nøyaktig én gang. Sykelen er et sertifikat som
+$A$ sjekker med én kontroll per node og én per kant, så HAM-CYCLE er i NP. For nei-svar kjenner ingen
+noe slikt sertifikat. En algoritme som avgjør $L$ i polynomisk tid, er en verifikasjonsalgoritme som
+ser bort fra $y$, og med svaret snudd sjekker den nei-svarene.
+
+</ExamText>
+
 P, NP og reduksjonene mellom dem er definert for beslutningsproblemer, som er enklest å
 sammenligne. Klassen <Term name="P">P</Term> er beslutningsproblemene som kan løses i polynomisk
 tid, altså språkene som en algoritme avgjør på $O(n^c)$ tid for en konstant $c$, der $n$ er antall
@@ -185,6 +217,19 @@ tid. P er en del av både NP og co-NP.
 
 ## Fra Hamilton-sykel til lang sti
 
+<ExamText>
+
+LONG-PATH spør om en urettet graf $G$ har en enkel sti fra $u$ til $v$ med minst $k$ kanter.
+Verify-Long-Path viser at problemet er i NP, med stien ${p[1 : n]}$ som sertifikat. I Has-Ham-Cycle
+er $G'$ grafen med kopien $\underline u$, og $k = |G'.V| - 1$ er antall noder i $G$, så en enkel
+sti fra $u$ til $\underline u$ med $k$ kanter går gjennom hver node i $G'$. Noden før $\underline u$
+er en nabo av $u$, så stien lukker seg til en Hamilton-sykel i $G$ når $\underline u$ byttes med
+$u$. Omvendt ender en Hamilton-sykel fra $u$ med en kant fra en nabo $w$ tilbake til $u$, og $G'$
+har også kanten fra $w$ til $\underline u$. Has-Ham-Cycle tar polynomisk tid og er en
+Karp-reduksjon, så $\text{HAM-CYCLE} \le_\text{P} \text{LONG-PATH}$.
+
+</ExamText>
+
 Den lengste kjeden i nyrebyttet blir et beslutningsproblem når du spør etter en terskel.
 LONG-PATH spør om en graf $G$ har en enkel sti fra $u$ til $v$ med minst $k$ kanter. For enkelhets
 skyld er grafene her urettede. Nyrekjeden går i en rettet graf og kan slutte i hvilken som helst
@@ -193,6 +238,7 @@ LONG-PATH er i NP. Et sertifikat er stien som en liste ${p[1 : n]}$ av noder, og
 Verify-Long-Path sjekker det. Semikolonet skiller instansen fra sertifikatet:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Verify-Long-Path(G, u, v, k; p, n)
 1  if n - 1 < k
@@ -217,6 +263,7 @@ node $u$, legger til en ny node $\underline u$ med de samme naboene som $u$, og 
 en enkel sti fra $u$ til $\underline u$ som er innom alle nodene:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Has-Ham-Cycle(G)
 1  choose some vertex u
@@ -271,6 +318,16 @@ $x \in L_1$ hvis og bare hvis $f(x) \in L_2$. Den viser at $L_2$ er minst like v
 </Callout>
 
 ## NP-harde og NP-komplette problemer
+
+<ExamText>
+
+En polynomisk algoritme for et NP-hardt problem ville løst hvert problem i NP i polynomisk tid,
+fordi hvert problem i NP kan reduseres til det. Én reduksjon fra et kjent NP-komplett problem $L'$
+til et nytt problem $Q$ er nok til å vise at $Q$ er NP-hardt, fordi reduksjoner kan settes etter
+hverandre. HAM-CYCLE er NP-komplett, så LONG-PATH er det også. Hvis P ≠ NP, finnes det problemer i
+NP som verken er i P eller NPC, og de kalles NP-intermediate.
+
+</ExamText>
 
 En reduksjon sammenligner to problemer. Noen problemer er minst like vanskelige som hvert problem i
 NP på én gang.
@@ -352,6 +409,18 @@ Vis at problemet er i NP, og reduser et kjent NP-komplett problem til det i poly
 />
 
 ## CIRCUIT-SAT
+
+<ExamText>
+
+CIRCUIT-SAT spør om en logisk krets kan oppfylles, altså om noen innverdier gir utverdi 1. Problemet
+er i NP med innverdiene som sertifikat, fordi portene kan regnes ut i topologisk rekkefølge med ett
+steg per port og ledning. La $A$ være en verifikasjonsalgoritme for et språk $L$ i NP som bruker
+$T(n)$ steg på en instans $x$ med $n$ bits. Reduksjonen bygger $T(n)$ kopier av en krets $M$ som
+regner ut minnet etter ett steg av $A$ fra minnet før steget. Kretsen kan da oppfylles hvis og bare
+hvis et sertifikat $y$ gir $A(x, y) = 1$, altså nøyaktig når $x \in L$. Kretsen er polynomisk stor,
+fordi $T(n)$ er polynomisk og $A$ bare rekker å bruke polynomisk mye minne på $T(n)$ steg.
+
+</ExamText>
 
 Fremgangsmåten over trenger et problem som allerede er kjent NP-komplett, så minst ett problem må
 vises NP-komplett direkte fra definisjonen, med en reduksjon fra hvert problem i NP. CIRCUIT-SAT kan
@@ -458,6 +527,22 @@ med instansen låst og sertifikatet som innverdier.
 
 ## Søk, optimering og beslutning
 
+<ExamText>
+
+Et optimeringsproblem spør etter den beste løsningen og er ikke i NP, fordi det ikke er et
+beslutningsproblem. Tersklingsproblemet spør om det finnes en løsning som er minst så god som en
+terskel $k$, og løses med én optimering. Binærsøket over tersklene spør oraklet omtrent like mange
+ganger som den største mulige verdien har bits. I Find-Ham-Cycle har grafen hele tiden en
+Hamilton-sykel, og en kant blir i grafen bare når hver Hamilton-sykel som er igjen, bruker den. Grafen blir
+bare mindre, så kantene som er igjen til slutt, er selve sykelen. Spørsmålet om en delvis løsning kan
+fullføres, er selv i NP, med den fullførte løsningen som sertifikat, så for et NP-komplett problem
+kan spørsmålet reduseres til problemet selv.
+
+Et nodedekke er en mengde noder som inneholder minst én av de to nodene i hver kant, og VERTEX-COVER
+spør om en graf har et nodedekke med høyst $k$ noder.
+
+</ExamText>
+
 Nyrebyttet trenger selve kjeden, ikke bare et ja eller nei. Å finne den lengste kjeden er et
 <Term name="Optimeringsproblem">optimeringsproblem</Term>. Å avgjøre om det finnes en kjede med
 minst $k$ transplantasjoner er det tilhørende
@@ -482,6 +567,7 @@ Longest-Path-Length finner lengden på den lengste enkle stien fra $u$ til $v$ m
 LONG-PATH, ved binærsøk over de mulige lengdene:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Longest-Path-Length(G, u, v)
 1  if not Has-Long-Path(G, u, v, 0)      // orakel

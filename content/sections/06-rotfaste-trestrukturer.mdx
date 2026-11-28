@@ -21,6 +21,12 @@ updated: 2026-10-22
 
 </LearningGoals>
 
+<ExamText>
+
+I et binært søketre følger både søk og innsetting én sti fra rota, så de bruker $O(h)$ tid, der $h$ er høyden til treet. En haug lagret i en tabell tar ut det største elementet og setter inn et nytt i $O(\lg n)$, kan bygges i $\Theta(n)$ og gir Heapsort, som sorterer i $\Theta(n \lg n)$ tid i verste tilfelle.
+
+</ExamText>
+
 En sortert tabell med en million nøkler finner hvilken som helst av dem med binærsøk på høyst 20
 sammenligninger. Skal en ny nøkkel inn, må derimot alle de større nøklene flytte seg ett hakk for å
 gi plass, i snitt en halv million av dem. En lenket liste er motsatt. Den nye nøkkelen settes inn
@@ -34,6 +40,14 @@ Hvis du bare trenger det største elementet, er en haug nok. Haugen har det stø
 og å ta det ut eller sette inn et nytt koster høyst 19 ombyttinger.
 
 ## Rotfaste trær
+
+<ExamText>
+
+Et rotfast tre har en rot uten forelder, og hver av de andre nodene har nøyaktig én forelder. En løvnode har ingen barn, og de andre nodene er indre noder. Dybden til en node er antall steg ned fra rota, høyden $h$ til treet er den største dybden, og deltreet til en node er noden og alt som henger under den.
+
+En node $x$ i et binærtre har nøkkelen $x.key$ og pekerne $x.left$, $x.right$ og $x.p$ til barna og forelderen, og en tom plass er nil. Et binærtre er komplett når alle de indre nodene har to barn og alle løvnodene har samme dybde. Antallet noder dobles for hvert nivå ned, så nederste nivå har ${n = 2^h}$ løvnoder, og nivåene over har til sammen ${1 + 2 + \cdots + n/2 = n - 1}$ indre noder.
+
+</ExamText>
 
 Figur 1 viser et rotfast tre. Øverst står rota, som ikke har noen forelder. Hver av de andre nodene
 har nøyaktig én forelder, og nodene rett under en node er barna dens. En node uten barn er en
@@ -88,6 +102,16 @@ binærtre med $n$ løvnoder har $n - 1$ indre noder og høyde $\lg n$.
 
 ## Binære søketrær
 
+<ExamText>
+
+Binær-søketre-egenskapen krever at hver nøkkel i venstre deltre til en node $x$ er høyst $x.key$, og at hver nøkkel i høyre deltre er minst $x.key$. Kravet gjelder hele deltrærne, ikke bare barna. Etterfølgeren til $x$ er noden med den neste nøkkelen i sortert rekkefølge. Søk, innsetting, minimum og etterfølger følger én sti og gjør konstant arbeid per node, så de bruker $O(h)$ tid.
+
+For hver node $x$ skriver Inorder-Tree-Walk ut venstre deltre før $x$ og høyre deltre etter, så utskriften blir sortert. Den gjør ett kall per node og ett per tom plass, og et tre med $n$ noder har $n + 1$ tomme plasser.
+
+Sortert input til Tree-Insert gir en kjede med høyde $n - 1$, og tilfeldig rekkefølge gir forventet høyde $\Theta(\lg n)$. Søketrær som retter opp formen etter hver innsetting og sletting, for eksempel rød-svarte trær, har alltid høyde $\Theta(\lg n)$.
+
+</ExamText>
+
 Binærsøk i en sortert tabell sammenligner med elementet i midten og leter videre i den ene
 halvdelen. I tabellen $1, 2, \ldots, 7$ sammenligner det først med 4, så med 2 eller 6, og så med 1,
 3, 5 eller 7. Figur 2 tegner disse sammenligningene som et tre. 4 står øverst og 2 og 6 under, og
@@ -119,6 +143,7 @@ mindre enn $x.key$, kan den bare stå i venstre deltre, og ellers bare i høyre.
 tom plass, nil, finnes ikke $k$ i treet.
 
 <CodeBlock
+  exam
   lang="text"
   code={`Tree-Search(x, k)
 1  if x == nil or x.key == k
@@ -246,6 +271,7 @@ er mindre enn $x.key$, i venstre deltre, så Tree-Minimum går til venstre så l
 høyre på samme måte.
 
 <CodeBlock
+  exam
   lang="text"
   code={`Tree-Minimum(x)
 1  while x.left ≠ nil
@@ -266,6 +292,7 @@ etter 4 går kallene ned til 6 og videre til venstre til 5, som skrives ut.
 Tree-Successor gjør det samme med foreldrepekeren:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Tree-Successor(x)
 1  if x.right ≠ nil
@@ -283,6 +310,12 @@ forgjengeren på samme måte med venstre og høyre byttet om. Tree-Minimum og Tr
 sti nedover eller oppover, så de bruker $O(h)$ tid.
 
 ### Sletting
+
+<ExamText>
+
+Tree-Delete fjerner noden $z$. Uten barn tas $z$ bort, og med ett barn tar barnet plassen til $z$. Med to barn tar etterfølgeren plassen til $z$, så alt i venstre deltre er fortsatt mindre og alt i høyre deltre fortsatt større. Tree-Delete finner etterfølgeren med Tree-Minimum og bruker $O(h)$ tid.
+
+</ExamText>
 
 Tree-Delete fjerner en node $z$ og har tre tilfeller. Uten barn tas $z$ bare bort. Med ett barn tar
 barnet plassen til $z$. Med to barn tar etterfølgeren plassen til $z$. Den er den neste nøkkelen i
@@ -363,6 +396,14 @@ $\lfloor \lg n \rfloor$ og $n - 1$.
 </Callout>
 
 ## Hauger
+
+<ExamText>
+
+En haug er et nesten komplett binærtre, med alle nivåene fulle unntatt kanskje det nederste, som fylles fra venstre. En maks-haug har haugegenskapen, at hver forelder er minst like stor som barna sine, og en min-haug har motsatt krav.
+
+Max-Heap-Extract-Max flytter det siste elementet opp i rota, så formen er i orden, og haugegenskapen kan bare være brutt der. Max-Heapify($A$, $i$) lar elementet i $A[i]$ synke og forutsetter at deltrærne under $i$ allerede er hauger. Elementet bytter med det største barnet, fordi det barnet blir forelder til det andre og må være minst like stort. Når nøkkelen til et element øker, er nøklene under det fortsatt høyst like store, så Max-Heap-Increase-Key lar elementet stige. Hvert bytte flytter elementet ett nivå, og en haug med $n$ elementer har høyde $\lfloor \lg n \rfloor$.
+
+</ExamText>
 
 På legevakten skal den som er sykest, inn først. Nye pasienter kommer hele tiden, og en pasient som
 blir verre, skal rykke fram. Venterommet er en prioritetskø: en mengde der hvert element har en
@@ -624,6 +665,14 @@ i $O(\lg n)$ tid.
 
 ## Bygge en haug
 
+<ExamText>
+
+Build-Max-Heap starter i $\lfloor n/2 \rfloor$, forelderen til den siste noden, fordi en løvnode allerede er en haug med ett element. Barna til $i$ har høyere indekser og er behandlet før $i$, så deltrærne under $i$ er hauger når Max-Heapify kalles på $i$.
+
+Hvert element synker høyst sin høyde, antall nivåer under det. I et komplett binærtre med ${n = 2^{h+1} - 1}$ noder har $2^{h-k}$ noder høyde $k$, så Build-Max-Heap bytter færre enn $n + 1$ ganger, fordi $\sum k/2^k$ går mot 2. Med $n$ kall til Max-Heap-Insert og stigende input stiger hvert av de omtrent $n/2$ elementene på nederste nivå $h$ steg.
+
+</ExamText>
+
 Skal en usortert tabell ${A[1 : n]}$ bli en haug, kan du sette inn elementene ett og ett med
 Max-Heap-Insert. Hvert element stiger høyst like mange steg som dybden til plassen det settes inn
 på. Build-Max-Heap lar i stedet elementene synke. En løvnode er allerede en haug med ett element,
@@ -631,6 +680,7 @@ så Build-Max-Heap går gjennom de indre nodene bakfra, fra $\lfloor n/2 \rfloor
 til den siste noden, og opp til rota, og kaller Max-Heapify på hver av dem:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Build-Max-Heap(A, n)
 1  A.size = n
@@ -702,6 +752,12 @@ Max-Heap-Insert, som bruker $\Theta(n \lg n)$ i verste tilfelle.
 />
 
 ## Heapsort
+
+<ExamText>
+
+Løkken holder invarianten at ${A[i + 1 : n]}$ inneholder de største elementene, sortert, og at ${A[1 : i]}$ er en haug med resten. Build-Max-Heap bruker $\Theta(n)$ og hvert av de $n - 1$ kallene til Max-Heapify $O(\lg n)$, så Heapsort bruker $O(n \lg n)$ tid. Den sammenligner bare elementene, så sorteringsgrensen gir $\Omega(n \lg n)$ i verste tilfelle. Er alle elementene like, stopper hvert kall til Max-Heapify med én gang, så hver runde av løkken bruker konstant tid.
+
+</ExamText>
 
 Sortering ved utvelgelse tar ut det største elementet, sorterer resten og legger det største
 bakerst. Det tar lineær tid å finne det største i en usortert tabell, men med en maks-haug står det

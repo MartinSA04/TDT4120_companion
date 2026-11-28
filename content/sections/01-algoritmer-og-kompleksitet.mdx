@@ -21,6 +21,12 @@ updated: 2026-10-20
 
 </LearningGoals>
 
+<ExamText>
+
+Insertion-Sort sorterer ved å sette inn ett kort om gangen blant kortene som allerede er sortert, og en løkkeinvariant viser at den alltid sorterer riktig. Asymptotisk notasjon beskriver hvor fort arbeidet vokser med antall kort $n$, og Insertion-Sort bruker $\Theta(n)$ tid i beste tilfelle og $\Theta(n^2)$ i verste.
+
+</ExamText>
+
 Du har åtte kort på hånden, 6, 8, 3, 5, 2, 7, 4 og 1, og vil ha dem i stigende
 rekkefølge. Den enkleste metoden er å prøve rekkefølgene én etter én til du finner
 den sorterte. Det første kortet kan være ett av åtte, det neste ett av de sju som
@@ -48,6 +54,12 @@ det presist må du kunne telle arbeidet til en algoritme og beskrive hvor fort d
 vokser med antall kort.
 
 ## Sortering ved innsetting
+
+<ExamText>
+
+Insertion-Sort holder ${A[1 : i - 1]}$ sortert og løfter ut nøkkelen $A[i]$. While-løkka i linje 4 til 6 går fra høyre mot venstre og flytter hvert sortert kort som er større enn nøkkelen, én plass til høyre. Linje 7 legger nøkkelen i den ledige plassen $A[j + 1]$. Algoritmen sorterer på plass og trenger bare `i`, `j` og `key` utenom tabellen.
+
+</ExamText>
 
 Metoden med kort i hånden heter <Term name="Insertion-Sort">Insertion-Sort</Term>,
 sortering ved innsetting. Til venstre har du kortene du har sortert så langt. Det
@@ -143,6 +155,12 @@ boka:
 
 ## Hvorfor den sorterer riktig
 
+<ExamText>
+
+Et bevis med en løkkeinvariant er induksjon over antall iterasjoner, med initialiseringen som grunntilfelle og vedlikeholdet som induksjonssteg. For Insertion-Sort er ${A[1 : 1]}$ før første iterasjon ett kort og derfor sortert. Når nøkkelen er lagt ned, er kortene til venstre for den ikke større enn nøkkelen, og kortene til høyre er større. Begge gruppene var sortert fra før, så ${A[1 : i]}$ er sortert, og invarianten holder igjen når $i$ øker med én. Leddet «de opprinnelige kortene» trengs, fordi invarianten ellers ville holdt for en algoritme som bare skrev 1, 2, 3 og så videre inn i tabellen.
+
+</ExamText>
+
 Kortene til venstre for $i$ er sortert hver gang en ny iterasjon starter, både i
 stepperen og for enhver annen input. Påstanden
 
@@ -210,6 +228,7 @@ sortert rekkefølge. Når løkka stopper ved $i = n + 1$, er det hele tabellen.
 Prøv metoden på en annen løkke. Maks finner det største tallet i en tabell:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Maks(A, n)
 1  m = A[1]
@@ -232,6 +251,14 @@ Prøv metoden på en annen løkke. Maks finner det største tallet i en tabell:
 />
 
 ## Hva algoritmen koster
+
+<ExamText>
+
+Et problem er en relasjon mellom input og output, og en instans er én bestemt input. Problemstørrelsen $n$ er lagringsplassen en instans trenger, ved sortering antall tall. RAM-modellen er en tenkt maskin som utfører én instruksjon om gangen, og hver enkel instruksjon tar konstant tid. Med kostnad 1 per linje og $S$ flyttinger i linje 5 kjører Insertion-Sort $T = 5n - 4 + 3S$ linjer.
+
+Verste tilfelle er omvendt rekkefølge, der hver nøkkel må forbi alle kortene foran seg. Når hver rekkefølge er like sannsynlig, hører nøkkelen like gjerne hjemme på hver av de $i$ plassene i ${A[1 : i]}$ og passerer i snitt $(i - 1)/2$ kort. I gjennomsnittlige tilfelle er derfor $S = n(n - 1)/4$, halvparten av verste tilfelle.
+
+</ExamText>
 
 For å sammenligne algoritmer trenger du et mål på arbeidet som ikke avhenger av
 maskinen, og som sier hvordan arbeidet vokser når inputen blir større. Først må det
@@ -363,6 +390,12 @@ omvendt rekkefølge.
 </Callout>
 
 ## Asymptotisk notasjon
+
+<ExamText>
+
+Asymptotisk notasjon dropper konstantfaktorene og leddene av lavere orden. Konstantfaktorene avhenger av maskinen, og leddene av lavere orden betyr lite når $n$ er stor. Verste tilfelle for Insertion-Sort, $f(n) = \tfrac32 n^2 + \tfrac72 n - 4$, er $\Theta(n^2)$. Fordi $f(n)/n^2$ nærmer seg $\tfrac32$, avgjør konstanten foran $n^2$ hvilke $c_1$ og $c_2$ som går an, og leddene av lavere orden avgjør bare $n_0$.
+
+</ExamText>
 
 Formlene over er presise, men de sier mer enn du trenger. Tallene 5, 4 og 3 kom av
 at hver linje kostet 1, og på en annen maskin blir de andre. Leddene av lavere orden
@@ -530,6 +563,12 @@ $o$ og $\omega$ krever grensen for hver $c > 0$.
 
 ## Grense og tilfelle
 
+<ExamText>
+
+Når du beskriver kostnaden, er tilfellet og grensen to uavhengige valg, og alle ni kombinasjonene gir mening. $\Theta$ er den beste beskrivelsen der den finnes, fordi den gir begge grensene. Uten et tilfelle må den øvre grensen dekke den dyreste instansen og den nedre ligge under den billigste. Insertion-Sort er da ikke $\Theta$ av noe, fordi forholdet mellom verste og beste tilfelle vokser som $n$, og to konstanter $c_1$ og $c_2$ kan ikke holde et forhold som vokser.
+
+</ExamText>
+
 Når du skriver «Insertion-Sort bruker $O(n^2)$ tid i verste tilfelle», har du gjort
 to valg. Det ene er hvilken funksjon av $n$ du snakker om: beste, verste eller
 gjennomsnittlige tilfelle. Det andre er hvilken grense du setter på den: $O$,
@@ -597,6 +636,12 @@ $O(n^2)$ og $\Omega(n)$, men ikke $\Theta$ av noe.
 </Callout>
 
 ## Regning med asymptotisk notasjon
+
+<ExamText>
+
+Inne i et uttrykk står $O(n)$ for en ukjent funksjon som du bare vet er $O(n)$. Likhetstegnet sier at hver funksjon av formen til venstre også har formen til høyre, så høyresiden kan være mindre presis enn venstresiden, men aldri mer. Er summen av de minste og summen av de største verdiene like opp til en konstantfaktor, skrives summen med $\Theta$. Står det bare en nedre grense igjen, skrives summen med $\Omega$, eller med $\omega$ når et $\omega$-ledd gjør summen større enn hver multippel av grensen. Står det bare en øvre grense igjen, skrives summen med $O$.
+
+</ExamText>
 
 Inne i et uttrykk står $O(n)$ for en ukjent funksjon som du bare vet er $O(n)$.
 Uttrykket $n^2 + O(n)$ er altså $n^2$ pluss en funksjon som fra en $n_0$ er høyst

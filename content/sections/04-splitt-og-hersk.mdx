@@ -19,6 +19,14 @@ updated: 2026-10-21
 
 </LearningGoals>
 
+<ExamText>
+
+Insertion-Sort gjør i snitt omtrent $n^2/4$ sammenligninger, så hver deling av tabellen på midten halverer
+sorteringen og legger til én runde med fletting av alle elementene. Merge-Sort deler helt ned til
+ett element, og da er bare $\lg n$ runder med fletting igjen.
+
+</ExamText>
+
 Insertion-Sort flytter i snitt $n(n - 1)/4$ elementer, og hver flytting koster en sammenligning,
 så den sammenligner omtrent $n^2/4$ ganger. For en milliard tall er det $2{,}5 \cdot 10^{17}$ sammenligninger, og med en milliard sammenligninger i sekundet tar det
 åtte år. Del tabellen på midten i stedet, sorter hver halvdel med Insertion-Sort, og flett de to
@@ -45,6 +53,16 @@ minutt. Å dele helt ned til ett element er Merge-Sort, og den sorterer altså e
 halvt minutt, der Insertion-Sort bruker åtte år.
 
 ## Fletting
+
+<ExamText>
+
+Segmentet ${A[p : r]}$ er elementene $A[p]$ til og med $A[r]$. Merge får ${A[p : r]}$ med
+${A[p : q]}$ og ${A[q + 1 : r]}$ sortert hver for seg og kopierer dem til køene $L$ og $R$. Ved
+starten av hver runde inneholder ${A[p : k - 1]}$ de $k - p$ minste elementene, sortert. Begge
+køene er sortert, så det minste av de fremste elementene $L[i]$ og $R[j]$ er det minste som er
+igjen.
+
+</ExamText>
 
 To sorterte bunker med kort ligger med forsiden opp og det minste kortet øverst. Det minste kortet
 som er igjen, ligger alltid øverst i en av de to bunkene, fordi hver bunke er sortert. Ta det minste
@@ -101,6 +119,13 @@ Flettingen av $n$ elementer tar $\Theta(n)$ tid.
 </Callout>
 
 ## Merge-Sort
+
+<ExamText>
+
+På vei ned deler hvert kall bare segmentet sitt i to, og alt arbeidet skjer i flettingene på vei
+opp, der hvert element flettes én gang per nivå av kall.
+
+</ExamText>
 
 Merge-Sort sorterer ${A[p : r]}$ ved å dele segmentet på midten, sortere hver halvdel med et
 rekursivt kall og flette halvdelene med Merge:
@@ -162,6 +187,15 @@ enn ${A[p : r]}$. Hvert kall er på et kortere segment, og rekursjonen stopper.
 
 ## Splitt og hersk
 
+<ExamText>
+
+Splitt og hersk er dekomponering med flere delinstanser som ikke overlapper, gjerne like store, i
+stedet for én som er litt mindre. Korrekthetsbeviset er induksjon over størrelsen på instansen, og
+du må bare vise at delingen gir mindre instanser og at kombinasjonen gjør riktige delsvar til et
+riktig svar.
+
+</ExamText>
+
 Merge-Sort følger et mønster som heter splitt og hersk:
 
 <CodeBlock
@@ -194,6 +228,23 @@ algoritmen er riktig.
 </Callout>
 
 ## Rekurrenser
+
+<ExamText>
+
+En rekurrens beskriver kjøretiden $T(n)$ med kjøretiden på mindre instanser. Merge-Sort gjør ett
+kall på hver halvdel og fletter med $n$ sammenligninger, så ${T(n) = 2T(n/2) + n}$ med
+${T(1) = 1}$.
+
+Et rekursjonstre har én node per kall med arbeidet kallet gjør utenom de rekursive kallene, og
+kjøretiden er summen nivå for nivå. I treet til Merge-Sort koster hvert av de ${\lg n + 1}$ nivåene
+$n$, så ${T(n) = n \lg n + n}$. Med iterasjonsmetoden ekspanderer du rekurrensen til du ser mønsteret
+etter $i$ ekspansjoner, velger $i$ så argumentet blir grunntilfellet, og regner ut summen. En
+algoritmisk rekurrens har konstant verdi for små $n$, så grunntilfellet blir ofte ikke skrevet.
+
+Iterasjonsmetoden er ikke et bevis. Substitusjonsmetoden beviser en løsning med induksjon: anta at
+den holder for alle mindre argumenter, sett den inn på høyre side, og vis at den da holder for $n$.
+
+</ExamText>
 
 Kjøretiden til Merge-Sort kan leses rett ut av koden. Kall den $T(n)$ for et segment med $n$
 elementer. Linje 4 og 5 sorterer en halvdel hver og koster $T(n/2)$ hver, og linje 6 fletter med
@@ -339,11 +390,21 @@ etter kan skjule to ulike konstanter.
 
 ## Binærsøk
 
+<ExamText>
+
+Binærsøk finner en verdi $v$ i en sortert tabell. Bisect leter videre bare i den halvdelen $v$ må
+ligge i, fordi tabellen er sortert. Binærsøk er dekomponering med én delinstans, og i verste
+tilfelle er ${T(n) = T(n/2) + 1 = \Theta(\lg n)}$. Det rekursive kallet er det siste Bisect gjør, så
+Bisect′ bytter kallet ut med en runde til i en løkke, og kjøretiden er den samme.
+
+</ExamText>
+
 Binærsøk finner en verdi $v$ i en sortert tabell ved å dele på midten. Se på elementet i midten. Er det
 $v$, er du ferdig. Er $v$ mindre, kan $v$ bare ligge i venstre halvdel, og er $v$ større, bare i
 høyre, så du leter videre i den ene halvdelen:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Bisect(A, p, r, v)
 1  if p ≤ r
@@ -385,6 +446,7 @@ Det rekursive kallet er det siste Bisect gjør, og svaret returneres uendret. Da
 ut med å flytte $p$ eller $r$ og gå en runde til i en løkke:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Bisect′(A, p, r, v)
 1  while p ≤ r
@@ -401,6 +463,23 @@ Hver runde i løkka gjør det samme som ett kall i Bisect, så beviset og kjøre
 Bisect′ slipper kostnaden ved funksjonskallene.
 
 ## Quicksort
+
+<ExamText>
+
+Quicksort har arbeidet i delingen og trenger ingen kombinasjon, fordi segmentet er sortert når de
+små og de store er sortert hver for seg. Er pivoten det største elementet i hvert kall, er delen med
+store elementer tom, og ${T(n) = T(n - 1) + n}$.
+
+Randomized-Quicksort bytter et tilfeldig valgt element inn på plass $r$ før hver deling, så hvert
+element er like sannsynlig som pivot uansett rekkefølgen i tabellen. Havner pivoten i den midterste
+halvdelen av segmentet, har begge delene høyst $3/4$ av elementene, og en tilfeldig pivot havner der
+omtrent annenhver gang. Hvert element er derfor i forventning med i $O(\lg n)$ delinger og
+sammenlignes med pivoten én gang i hver.
+
+Gjennomsnittlige tilfelle er et snitt over instansene, og forventet kjøretid er et snitt over
+algoritmens egne tilfeldige valg for én fast instans.
+
+</ExamText>
 
 Merge-Sort deler uten å se på elementene og gjør alt arbeidet når halvdelene flettes. Quicksort
 gjør det motsatt. Den deler segmentet i små og store elementer, sorterer hver del rekursivt, og da
@@ -585,6 +664,21 @@ slik som innsettingene i en tabell som dobles når den er full.
 />
 
 ## Masterteoremet
+
+<ExamText>
+
+I ${T(n) = aT(n/b) + f(n)}$ gjør hvert kall $a$ rekursive kall på instanser med $n/b$ elementer og
+bruker $f(n)$ på å dele og kombinere. Nivå $i$ i rekursjonstreet koster ${a^i f(n/b^i)}$, og nivå
+$\log_b n$ har ${a^{\log_b n} = n^{\log_b a}}$ løvnoder. Med ${f(n) = n^d}$ er nivåkostnadene en
+geometrisk rekke med forholdet $a/b^d$. Er ${a/b^d > 1}$, altså ${d < \log_b a}$, vokser leddene
+nedover. Er ${a/b^d < 1}$, krymper leddene. Er ${a/b^d = 1}$, koster alle de ${\log_b n + 1}$
+nivåene $n^d$.
+
+Polynomisk mindre eller større betyr en avstand på en faktor $n^\epsilon$ til $n^{\log_b a}$. Kravet
+${a f(n/b) \le c f(n)}$ i tilfelle 3 kalles regularitet og holder alltid for ${f(n) = n^d}$, fordi
+${a f(n/b) = (a/b^d) f(n)}$, og ${a/b^d < 1}$ i tilfelle 3.
+
+</ExamText>
 
 Mange splitt-og-hersk-algoritmer gjør $a$ rekursive kall på instanser med $n/b$ elementer og bruker
 $f(n)$ på å dele og kombinere. Kjøretiden er da

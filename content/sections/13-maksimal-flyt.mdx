@@ -20,6 +20,13 @@ updated: 2026-11-08
 - Gjør om antiparallelle kanter og flere kilder og sluk til et vanlig flytnett, og konstruer reduksjoner til maks-flyt.
 </LearningGoals>
 
+<ExamText>
+
+Ford-Fulkerson finner den største flyten fra en kilde til et sluk når hver kant har en kapasitet. Den
+øker flyten langs én sti om gangen, og når den stopper, peker den også ut kantene som setter grensen.
+
+</ExamText>
+
 Vann renner fra en kilde ned til et sluk gjennom ni rør. Hvert rør går én vei og tåler et visst
 antall liter i sekundet. Rørene ut fra kilden tåler ${13 + 13 = 26}$ liter i sekundet til sammen, og
 rørene inn til sluket ${4 + 20 = 24}$. Likevel kommer det aldri mer enn 16 liter i sekundet fram,
@@ -29,6 +36,15 @@ Ford-Fulkerson finner de 16 literne ved å sende vann langs én sti fra kilden t
 Når den stopper, peker den også ut rørene som setter grensen.
 
 ## Flytnett og flyt
+
+<ExamText>
+
+Et flytnett er en rettet graf ${G = (V, E)}$ der hver kant $(u, v)$ har en kapasitet
+${c(u, v) > 0}$, med to bestemte noder, kilden $s$ og sluket $t$. Mellom to noder uten kant er
+${c(u, v) = 0}$, og hver node ligger på en sti fra $s$ til $t$. Maks-flyt-problemet ber om en flyt
+med størst mulig $|f|$.
+
+</ExamText>
 
 Simuleringen tegner rørene. En sti starter i kilden 1, og rørene den kan gå videre gjennom, er markert.
 Trykk på et markert rør for å la stien gå gjennom det. Når stien er kommet fram til sluket 6, sender
@@ -89,6 +105,13 @@ størst mulig $|f|$.
 
 ## Å oppheve flyt
 
+<ExamText>
+
+Å senke flyten i kanten $(u, v)$ virker som å sende flyt fra $v$ til $u$. En algoritme som legger én sti om gangen, vet ikke på forhånd hvilke stier som er gode, så en
+senere sti må kunne oppheve det en tidligere sti sendte.
+
+</ExamText>
+
 Etter de to stiene kommer 13 liter i sekundet fram, og ingen sti langs rørene kommer lenger fram til
 sluket. Røret fra kilden til 3 er fullt, så en ny sti må gå via 2. Fra 2 kommer den bare til 4, og
 røret fra 4 til sluket er fullt.
@@ -113,6 +136,16 @@ En sti kan gå mot en kant som har flyt. Da synker flyten i kanten, og flyten so
 </Callout>
 
 ## Restnettet
+
+<ExamText>
+
+Restnettet ${G_f = (V, E_f)}$ har en kant $(u, v)$ med kapasitet $c_f(u, v)$ for hvert par med
+${c_f(u, v) > 0}$. Formelen for $c_f$ trenger at $G$ ikke har både $(u, v)$ og $(v, u)$, såkalte
+antiparallelle kanter, fordi paret ellers ville høre til to linjer. Flaskehalsen $c_f(p)$ er den
+minste restkapasiteten på en forøkende sti $p$, og en kant på stien med restkapasitet $c_f(p)$ kalles
+også en flaskehals.
+
+</ExamText>
 
 Hvilke steg en sti kan ta, avhenger av flyten. Fra $u$ til $v$ kan den gå med kanten $(u, v)$ når
 kanten har ledig kapasitet, og mot kanten $(v, u)$ når den har flyt. Tallet ved hvert steg av en sti i simuleringen er hvor
@@ -196,6 +229,15 @@ ${c_f(u, v) = c(u, v) - f(u, v)}$, og ${c(u, v) = 9 + 3 = 12}$.
 </Example>
 
 ## Ford-Fulkerson
+
+<ExamText>
+
+Ford-Fulkerson starter med flyt 0 og øker flyten langs en forøkende sti så lenge restnettet har en.
+Hvordan stien finnes, er ikke bestemt, og derfor kalles Ford-Fulkerson en metode. Finner
+Ford-Fulkerson stien med bredde-først-søk (BFS), heter algoritmen Edmonds-Karp, og stien har da
+færrest mulig kanter.
+
+</ExamText>
 
 Ford-Fulkerson gjør det du gjorde i simuleringen: start med flyt 0, og øk flyten langs en forøkende
 sti så lenge restnettet har en. Hvordan stien finnes, er ikke bestemt, og derfor kalles
@@ -289,6 +331,15 @@ til 8 full, og BFS kommer bare fram til 4 og 7, så det finnes ingen flere stier
 
 ## Snitt
 
+<ExamText>
+
+Et snitt $(S, T)$ deler nodene i $S$ og ${T = V - S}$, med ${s \in S}$ og ${t \in T}$. Nettoflyten
+$f(S, T)$ er flyten fra $S$ til $T$ minus flyten fra $T$ til $S$. Nettoflyten er $|f|$, fordi $s$ er i $S$,
+$t$ er i $T$ og flyten inn er lik flyten ut i alle andre noder. Et minimalt snitt er et snitt med
+lavest mulig kapasitet $c(S, T)$.
+
+</ExamText>
+
 Figur 3 viser rørene fra simuleringen ved 16 liter i sekundet. Ingen sti kommer fram til sluket, og
 nodene 1, 2, 3 og 4, de som en sti kan nå fram til, er fylt. Alt vann fra kilden må ut av disse nodene for å komme til sluket, og bare to rør går ut av
 dem: røret fra 3 til 5, som tåler 12, og røret fra 4 til 6, som tåler 4. Mer enn ${12 + 4 = 16}$ kan
@@ -360,6 +411,16 @@ Nettoflyten over hvert snitt er $|f|$, og den er høyst kapasiteten, summen over
 
 ## Maks-flyt-min-snitt-teoremet
 
+<ExamText>
+
+En maksimal flyt har ingen forøkende sti, fordi en slik sti ville økt $|f|$. Når $G_f$ ikke har noen
+forøkende sti, la $S$ være nodene $s$ kan nå fram til i $G_f$. En kant fra $S$ til $T$ er da full og
+en kant fra $T$ til $S$ tom, fordi $G_f$ ellers ville hatt en kant fra $S$ til $T$, så
+${|f| = f(S, T) = c(S, T)}$. En flyt med ${|f| = c(S, T)}$ er maksimal, fordi hver flyt er høyst
+$c(S, T)$. Den største flytverdien er altså lik den minste snittkapasiteten.
+
+</ExamText>
+
 Figur 4 viser rørene ved 13 liter i sekundet, etter de to første stiene i simuleringen. En sti uten
 oppheving kan bare nå fram til nodene 1, 2 og 4, og rørene ut av dem er fulle. Likevel er ikke 13 det
 meste. Røret fra 3 til 4 går inn til de fylte nodene og fører vann, og nettoflyten trekker fra det som
@@ -415,6 +476,22 @@ Når Ford-Fulkerson stopper, er nodene $s$ kan nå fram til i restnettet, $S$ i 
 />
 
 ## Kjøretid
+
+<ExamText>
+
+Hver runde i Ford-Fulkerson finner en forøkende sti med en traversering av restnettet, som har høyst
+$2|E|$ kanter. Med heltallskapasiteter er
+hver $c_f(p)$ et heltall, så hver runde øker $|f|$ med minst 1, og med $f^*$ for en maksimal flyt
+blir det høyst $|f^*|$ runder. Kjøretiden er pseudopolynomisk, polynomisk i verdien til kapasitetene,
+men ikke i antall bits de tar å skrive. Med irrasjonale kapasiteter er det ikke sikkert at
+Ford-Fulkerson stopper.
+
+I Edmonds-Karp synker aldri avstanden fra $s$ til en node i restnettet. En kant $(u, v)$ som er
+flaskehals, forsvinner fra restnettet, og før den kan bli flaskehals igjen, må en senere sti gå fra
+$v$ til $u$. Da har avstanden fra $s$ til $u$ økt med minst 2, så hver kant er flaskehals $O(V)$
+ganger. Hver runde har en flaskehals, så det blir $O(VE)$ runder.
+
+</ExamText>
 
 Hver runde i Ford-Fulkerson finner en sti i restnettet med en traversering. Restnettet har $|V|$
 noder og høyst $2|E|$ kanter, og siden hver node ligger på en sti fra $s$, er ${|E| \ge |V| - 1}$. Én
@@ -504,6 +581,14 @@ Mellom to ganger $(u, v)$ er flaskehals, øker altså $\delta(u)$ med minst 2. A
 
 ## Heltallsteoremet
 
+<ExamText>
+
+Flyten i hver kant starter på 0 og endres bare med heltallet $c_f(p)$, så den er et heltall gjennom
+hele kjøringen. Teoremet sier ikke at hver maksimal flyt er heltallig. Med to stier som møtes
+i én kant med kapasitet 1, kan $\tfrac12$ gå langs hver av dem.
+
+</ExamText>
+
 Argumentet for kjøretiden viser mer enn antall runder. Når kapasitetene er heltall, er flyten i hver
 kant et heltall gjennom hele kjøringen, også når Ford-Fulkerson stopper.
 
@@ -544,6 +629,17 @@ langs hver av dem. Gløgsund tar derfor feil.
 </Example>
 
 ## Bipartitt matching
+
+<ExamText>
+
+En graf er bipartitt når nodene er delt i to mengder $L$ og $R$ og hver kant går mellom dem. En
+matching er en mengde kanter der ingen to kanter har en node felles, og en maksimum matching har
+flest mulig kanter. I flytnettet fra $s$ via $L$ og $R$ til $t$, med kapasitet 1 i alle kantene, gir
+hver matching en flyt med verdi lik antall kanter i matchingen. Omvendt får en node i $L$ høyst 1
+inn, og en node i $R$ sender høyst 1 ut. Med 0 eller 1 i hver kant er derfor kantene fra $L$ til $R$
+med flyt 1 en matching med $|f|$ kanter. Ford-Fulkerson tar ${O(E\,|f^*|) = O(VE)}$, fordi ${|f^*| \le |L| \le |V|}$.
+
+</ExamText>
 
 Tre kandidater skal intervjues, og det er tre ledige tider, kl. 9, 10 og 11. A kan kl. 9 og 10, B
 bare kl. 9, og C kl. 10 og 11. Hver tid kan brukes til én kandidat. Setter du A til kl. 9 og C til
@@ -598,6 +694,16 @@ Gi kilden en kant til hver node i $L$, rett kantene fra $L$ til $R$, og gi hver 
 />
 
 ## Reduksjoner til flyt
+
+<ExamText>
+
+I en reduksjon til maks-flyt bygger du et flytnett av instansen, løser maks-flyt og leser svaret av
+flyten. Har nettet både $(u, v)$ og $(v, u)$, blir $(v, u)$ til $(v, x)$ og $(x, u)$ med en ny node
+$x$, begge med kapasitet $c(v, u)$. Har nettet flere kilder og sluk, legger du til en superkilde $s$
+med en kant med kapasitet $\infty$ til hver kilde og et supersluk $t$ med en kant med kapasitet
+$\infty$ fra hvert sluk.
+
+</ExamText>
 
 Intervjuene ble løst med en reduksjon. Du bygger et flytnett av instansen, løser maks-flyt og leser
 svaret av flyten. Mange problemer løses slik, og nettet du bygger, må passe til definisjonen av et flytnett.

@@ -19,6 +19,14 @@ updated: 2026-10-21
 
 </LearningGoals>
 
+<ExamText>
+
+Å verifisere et svar kan være mye billigere enn å finne det. En reduksjon løser ett problem
+med et annet og viser hvor vanskelig et problem er, og induksjon viser at en rekursiv
+algoritme er riktig.
+
+</ExamText>
+
 Blant $n$ personer skal du velge ut en gruppe der alle i gruppa kjenner minst $k$ av de
 andre i gruppa. Skal gruppa være så stor som mulig, finnes det en kort algoritme som løser
 oppgaven raskt. Skal den være så liten som mulig, men ha minst én person, har ingen funnet
@@ -28,6 +36,20 @@ er minst like vanskelig å finne som et kjent problem ingen har klart å løse r
 dekomponering gir algoritmen for den største.
 
 ## Hva et problem er
+
+<ExamText>
+
+Et problem er en relasjon ${R \subseteq I \times O}$ mellom mengden $I$ av instanser og
+mengden $O$ av mulige svar, og $(x, y) \in R$ når $y$ er et riktig svar på instansen $x$. Et
+sertifikat er et foreslått svar $y$, og å verifisere det er å avgjøre om $(x, y) \in R$. En
+instans av CLIQUE er et tall $k$ og $n$ personer der det er gitt hvem som kjenner hvem, og et
+riktig svar er en klikk med $k$ personer, en gruppe der alle kjenner alle. Et sertifikat for
+CLIQUE verifiseres med $k(k - 1)/2$ oppslag, ett for hvert par, mens ingen kjent algoritme
+finner en klikk i polynomisk tid når $k$ er en del av instansen. Hvert optimeringsproblem har
+et beslutningsproblem i seg, nemlig om det finnes et svar som er minst så godt som en gitt
+terskel.
+
+</ExamText>
 
 Et problem er en relasjon mellom input og output, og den sier hvilke svar som er riktige
 for hver instans. Sortering har ett riktig svar for hver instans:
@@ -133,6 +155,19 @@ enn å finne et svar.
 
 ## Reduksjoner
 
+<ExamText>
+
+Oraklet i en reduksjon fra $X$ til $Y$ er en prosedyre for $Y$ som du antar finnes, og
+reduksjonen er riktig hvis den svarer riktig hver gang oraklet svarer riktig. En
+Karp-reduksjon gjelder beslutningsproblemer og gjør en instans av $X$ om til en instans av $Y$
+som har svaret ja hvis og bare hvis den opprinnelige har svaret ja. En Levin-reduksjon, som
+Min, gjelder søkeproblemer. Hvert svar oraklet kan gi, må oversettes til et riktig svar på
+$X$, og har $Y$-instansen ikke noe riktig svar, har heller ikke den opprinnelige instansen det.
+Karp- og Levin-reduksjoner tar polynomisk tid og er derfor spesialtilfeller av en
+Cook-reduksjon.
+
+</ExamText>
+
 Du skal avgjøre om alle elementene i en tabell ${A[1 : n]}$ er forskjellige. Sorter
 tabellen først. Da står like elementer ved siden av hverandre: $\langle 3, 1, 4, 1, 5 \rangle$
 blir $\langle 1, 1, 3, 4, 5 \rangle$, og de to 1-tallene står side om side. Det som er
@@ -172,6 +207,7 @@ Er $X$ og $Y$ søkeproblemer, må svaret ofte oversettes tilbake. Det minste ele
 tabell kan finnes med et orakel for det største:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Min(A, n)
 1  let B[1 : n] be a new array
@@ -242,6 +278,23 @@ eller nei gå rett gjennom.
 />
 
 ## Vanskegrad
+
+<ExamText>
+
+En algoritme er effektiv når kjøretiden er polynomisk i størrelsen på instansen, og et
+problem er lett når det har en effektiv algoritme og vanskelig når det ikke har det.
+$X \le_\text{P} Y$ betyr at $X$ kan reduseres til $Y$ med en reduksjon som tar polynomisk tid.
+Setter du en effektiv algoritme for $Y$ inn der oraklet står, kalles den polynomisk mange
+ganger, og hver instans den får, er høyst polynomisk stor, fordi reduksjonen har skrevet
+instansen i polynomisk tid. En reduksjon uten tidsgrense kan løse $X$ på egen hånd, og da sier
+den ingenting om $Y$.
+
+Den minste gruppa med minst én person der alle kjenner minst $k$ av de andre i gruppa, er minst
+like vanskelig å finne som en klikk. Reduksjonen fra CLIQUE spør etter den minste gruppa med
+minst én person der alle kjenner minst $k - 1$ av de andre, og den gruppa har nøyaktig $k$
+personer hvis og bare hvis det finnes en klikk med $k$ personer.
+
+</ExamText>
 
 Du vil åpne en skattekiste som er låst med en hengelås. Å åpne kista kan reduseres til å
 åpne låsen: får du opp låsen, får du opp kista. Er låsen rusten og lett å få opp, er kista
@@ -354,6 +407,20 @@ størrelse $2^n$ eller større, og da tar den minst så lang tid.
 </Example>
 
 ## Dekomponering
+
+<ExamText>
+
+En dekomponering løser en instans ved å bryte den ned i mindre instanser av samme problem. Den
+er en reduksjon der oraklet er algoritmen selv, og induksjon over instansene er grunnen til at
+du får anta at oraklet svarer riktig. I Insertion-Sort-Rec ligger arbeidet i kombinasjonen,
+og i Largest-Group i nedbrytingen.
+
+En person $p$ som kjenner færre enn $k$ av de gjenværende, kan ikke være med i noen gruppe der
+alle kjenner minst $k$ av de andre i gruppa. Å fjerne $p$ endrer derfor ikke den største
+gruppa, så svaret blir det samme uansett hvilken $p$ som velges. Med $n$ personer blir det høyst $n + 1$
+kall, hvert i polynomisk tid, så den største gruppa er lett å finne.
+
+</ExamText>
 
 En reduksjon kan også gå til en mindre instans av samme problem. Da er oraklet algoritmen
 selv, kalt på den mindre instansen, og algoritmen er rekursiv. Å løse en instans ved å

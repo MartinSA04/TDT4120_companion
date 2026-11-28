@@ -18,6 +18,13 @@ updated: 2026-10-24
 - Kjør <Term name="MST-Prim">MST-Prim</Term> for hånd, og forklar kjøretiden med binær haug og med Fibonacci-haug.
 </LearningGoals>
 
+<ExamText>
+
+MST-Kruskal og MST-Prim finner et minimalt spenntre i en sammenhengende, vektet, urettet graf. Begge
+legger grådig til én kant om gangen og tar $O(E \lg V)$.
+
+</ExamText>
+
 Etter et kraftig snøfall er alle veiene i ei bygd stengt. Bygda har ni gårder og fjorten strekninger
 mellom dem, fra 1 til 14 km lange. Brøytebilen skal åpne nok strekninger til at folk fra hver gård
 kan kjøre til hver av de andre gårdene, og brøytingen koster etter hvor mange kilometer den åpner. Alle
@@ -29,6 +36,17 @@ finner en av disse to uten å prøve de andre: brøyt alltid den korteste strekn
 mellom to gårder som alt kan nå hverandre.
 
 ## Spenntrær
+
+<ExamText>
+
+Et spenntre for grafen $G = (V, E)$ er en mengde kanter $T \subseteq E$ som kobler sammen alle
+nodene og ikke har noen sykel. Et minimalt spenntre har lavest mulig vektsum $w(T)$, summen av
+vektene $w(u, v)$ til kantene i $T$. Et spenntre har alltid $|V| - 1$ kanter, fordi hver kant i treet
+slår sammen to grupper av noder som henger sammen, og fra én gruppe per node til én gruppe trengs
+$|V| - 1$ sammenslåinger. Stien mellom to noder i et minimalt spenntre er ikke alltid en korteste vei
+mellom dem i $G$.
+
+</ExamText>
 
 Prøv selv i simuleringen. Trykk på en strekning for å brøyte den, og trykk en gang til for å angre.
 Målet er at alle gårdene henger sammen, med så få kilometer som mulig.
@@ -92,6 +110,22 @@ kanter grafen har, spiller ingen rolle.
 
 ## Trygge kanter
 
+<ExamText>
+
+En kant $(u, v)$ er trygg for kantmengden $A$ når $A \cup \{(u, v)\}$ fortsatt er en delmengde av et
+minimalt spenntre. Kantene i $A$ danner skogen
+$(V, A)$, og hver trygg kant slår sammen to trær i den, så etter $|V| - 1$ kanter er $A$ et spenntre
+og derfor et minimalt spenntre.
+
+Et snitt $(S, V - S)$ deler nodene i mengden $S$ og resten, og en kant krysser snittet når den har én
+ende på hver side. Snittet respekterer $A$ når ingen kant i $A$ krysser det, og en kant er lett over
+snittet når den krysser det og ingen kant som krysser det, har lavere vekt. Beviset for at en lett
+kant er trygg, er et utvekslingsargument. Kanten $(x, y)$ som byttes ut i figur 1, krysser snittet.
+Snittet respekterer $A$, så $(x, y)$ er ikke med i $A$, og spenntreet etter byttet inneholder
+fortsatt $A$.
+
+</ExamText>
+
 Regelen om alltid å brøyte den korteste strekningen som ikke går mellom to gårder som alt henger
 sammen, er grådig. Den velger én strekning om gangen og angrer aldri. Den gir det
 billigste nettet hvis hver strekning den velger, er med i et minimalt spenntre sammen med
@@ -102,6 +136,7 @@ delmengde av alle minimale spenntrær. En kant $(u, v)$ er <Term name="Trygg kan
 $A \cup \{(u, v)\}$ fortsatt er en delmengde av et minimalt spenntre.
 
 <CodeBlock
+  exam
   lang="text"
   code={`Generic-MST(G, w)
 1  A = ∅
@@ -222,6 +257,16 @@ gir et spenntre som er lettere enn $T$. Det kan ikke skje, så $T$ inneholder $(
 
 ## MST-Kruskal
 
+<ExamText>
+
+Når MST-Kruskal tar med kanten $(u, v)$, går ingen kant i $A$ ut av treet til $u$, så snittet rundt
+treet respekterer $A$. Hver kant som er lettere enn $(u, v)$, er alt tatt med og ligger inni et tre,
+eller hoppet over fordi endene lå i samme tre, så ingen av dem krysser snittet. MST-Kruskal holder
+styr på trærne i $(V, A)$ med disjunkte mengder, og $u$ og $v$ er i samme tre når Find-Set gir det
+samme for begge.
+
+</ExamText>
+
 Regelen om å brøyte den korteste strekningen som ikke lukker en sykel, er
 <Term name="MST-Kruskal">MST-Kruskal</Term>. Den går gjennom kantene fra den letteste til den tyngste og tar med en kant når endene ligger i ulike trær i skogen $(V, A)$.
 Kanten den tar med, er trygg. Kall treet som $u$ ligger i, $C$, og legg elva rundt $C$. Ingen kant i
@@ -316,6 +361,21 @@ koster $O(VE)$. Med disjunkte mengder tar hvert spørsmål nesten konstant tid.
 
 ## Disjunkte mengder
 
+<ExamText>
+
+Disjunkte mengder har ingen felles elementer, og hver mengde har ett av elementene som representant.
+Make-Set$(x)$ lager mengden $\{x\}$, Union$(x, y)$ slår sammen mengden til $x$ og mengden til $y$, og
+Find-Set$(x)$ gir representanten for mengden til $x$. Etter Connected-Components er hver mengde en
+gruppe av noder som kan nå hverandre.
+
+I skog-implementasjonen er hver mengde et tre der $x.p$ peker på forelderen til $x$, og rota er
+representanten og peker på seg selv. Rangen $x.\mathit{rank}$ er en øvre grense for høyden til $x$,
+og stikomprimering endrer ikke rangene. En rot med rang $k$ har minst $2^k$ noder, fordi en rot får
+rang $k + 1$ bare når to røtter med rang $k$ slås sammen. Med $n$ elementer følger Find-Set derfor
+høyst $\lg n$ pekere, og med union by rank alene tar $m$ operasjoner $O(m \lg n)$.
+
+</ExamText>
+
 Mens brøytebilen jobber, ringer folk og spør om de kan kjøre fra gården sin til en annen gård.
 Gårdene som kan nå hverandre langs brøytede strekninger, er en gruppe. En ny strekning slår sammen to
 grupper, eller den går inni én gruppe og endrer ingenting. En gruppe blir aldri delt.
@@ -332,6 +392,7 @@ To elementer er i samme mengde når Find-Set gir den samme representanten for be
 Same-Component gjør denne testen. Connected-Components lager gruppene ved å kalle Union langs hver kant:
 
 <CodeBlock
+  exam
   lang="text"
   code={`Connected-Components(G)
 1  for each vertex v ∈ G.V
@@ -463,6 +524,14 @@ på stien og peker fortsatt på 11.
 
 ## Kjøretiden til MST-Kruskal
 
+<ExamText>
+
+MST-Kruskal tar $O(E \lg V)$, og sorteringen av kantene bestemmer kjøretiden. Sorteringen tar
+$O(E \lg E)$, og mengdeoperasjonene tar nesten konstant tid hver. Grafen har færre enn $|V|^2$
+kanter, så $\lg |E| < 2 \lg |V|$ og $O(E \lg E) = O(E \lg V)$.
+
+</ExamText>
+
 MST-Kruskal kaller Make-Set $|V|$ ganger, sorterer $|E|$ kanter og gjør $O(E)$ kall til Find-Set og
 Union. Sorteringen tar $O(E \lg E)$, og mengdeoperasjonene tar $O(E\,\alpha(V))$, som er mindre.
 Grafen har færre enn $|V|^2$ kanter, så $\lg |E| < 2 \lg |V|$, og
@@ -474,6 +543,18 @@ $$
 Det er kjøretiden til MST-Kruskal, og sorteringen bestemmer den.
 
 ## MST-Prim
+
+<ExamText>
+
+Alle kantene i $A$ ligger inni treet som MST-Prim bygger fra startnoden $r$, så snittet rundt treet
+respekterer $A$, og den letteste kanten ut av treet er trygg. Hver node $v$ utenfor treet står i en
+min-prioritetskø $Q$ med nøkkelen $v.\mathit{key}$ som prioritet, og den letteste kanten fra $v$ til
+treet går til noden $v.\pi$. Kanten $(u, v)$ kan bare senke nøkkelen til $v$ når $u$ tas ut og $v$
+fortsatt står i $Q$, så Decrease-Key kalles høyst én gang per kant. Med binær haug tar MST-Prim
+$O(V \lg V + E \lg V)$, som er $O(E \lg V)$ fordi $|V| - 1 \le |E|$ i en sammenhengende graf. Med
+Fibonacci-haug tar MST-Prim $O(V^2)$ når $|E| = \Theta(V^2)$, mot $O(V^2 \lg V)$ med binær haug.
+
+</ExamText>
 
 MST-Kruskal lar mange trær vokse og slår dem sammen. <Term name="MST-Prim">MST-Prim</Term> lar ett
 tre vokse fra en startnode $r$, og legger elva rundt treet hver gang. Alle kantene i $A$ ligger inni

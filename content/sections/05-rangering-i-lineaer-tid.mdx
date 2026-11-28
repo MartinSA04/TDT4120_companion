@@ -21,6 +21,14 @@ updated: 2026-10-22
 
 </LearningGoals>
 
+<ExamText>
+
+En sortering som bare sammenligner elementene, bruker $\Omega(n \lg n)$ sammenligninger i verste
+tilfelle. Du kommer under grensen når du ber om mindre enn en sortert tabell, for eksempel bare
+medianen, eller når du vet mer om elementene, for eksempel at de er små heltall.
+
+</ExamText>
+
 Merge-Sort sorterer en milliard tall med omtrent $3 \cdot 10^{10}$ sammenligninger, og med en milliard
 sammenligninger i sekundet tar det et halvt minutt. Ingen algoritme som bare sammenligner tallene,
 kan love å klare seg med færre enn $2{,}85 \cdot 10^{10}$, så Merge-Sort er nesten så rask som det går
@@ -42,6 +50,17 @@ Medianen er ett tall, og for å finne det trenger du ikke rekkefølgen på de an
 120 kan være alderen til en milliard mennesker, og dem kan du telle i stedet for å sammenligne.
 
 ## Sorteringsgrensen
+
+<ExamText>
+
+Tegner du alle kjøringene til en sammenligningsbasert sorteringsalgoritme på $n$ elementer i ett
+tre, får du beslutningstreet, og høyden $h$ er antall sammenligninger i verste tilfelle. Alle de $n!$
+rekkefølgene må være løvnoder, fordi to tabeller med forskjellig rekkefølge som gir de samme svarene,
+blir flyttet likt, og da står minst én av dem usortert. Et binært tre med høyde $h$ har høyst $2^h$
+løvnoder, så ${h \ge \lg n!}$. For å vise at et annet problem $P$ krever $\Omega(n \lg n)$, løser du
+sortering med et orakel for $P$ og oversettelser som bare sammenligner og koster $o(n \lg n)$.
+
+</ExamText>
 
 Noen har tenkt på et tall fra 1 til 1000, og du skal finne det med spørsmål som besvares med ja eller
 nei. Et spørsmål som «er tallet større enn 500?» deler de mulige tallene i to, og svaret lar den ene
@@ -205,6 +224,18 @@ sammen $\Omega(n \lg n)$ tid. Main bruker $O(n)$, som er mindre, så resten må 
 
 ## Randomized-Select
 
+<ExamText>
+
+Elementet med rang $i$ er det $i$-ende minste, og medianen har rang ${\lfloor (n + 1)/2 \rfloor}$.
+Randomized-Partition setter en tilfeldig pivot på sin endelige plass $q$, så pivoten har rang
+${k = q - p + 1}$ i segmentet ${A[p : r]}$. En pivot er god når den havner i den midterste halvdelen
+av segmentet, og da har begge delene høyst $3/4$ av elementene. Omtrent halvparten av elementene er
+gode pivoter, så i forventning trengs omtrent to delinger før segmentet har krympet så mye, og
+forventet antall sammenligninger blir høyst omtrent ${2(n + \tfrac34 n + \cdots) = 8n}$. I verste
+tilfelle havner hver pivot ytterst i segmentet, på feil side av svaret, og ${T(n) = T(n - 1) + n}$.
+
+</ExamText>
+
 Elementet med <Term name="Rang">rang</Term> $i$ i en tabell er det $i$-ende minste, det som står på
 plass $i$ når tabellen er sortert. Rang 1 er minimum, rang $n$ er maksimum, og medianen har rang
 ${\lfloor (n + 1)/2 \rfloor}$, den nederste av de to midterste når $n$ er partall. Elementene er
@@ -367,6 +398,19 @@ aldri med ${r < p}$.
 
 ## Select
 
+<ExamText>
+
+Minst halvparten av de $n/5$ gruppene har en median som er minst like stor som medianen av
+medianene, $x$. I hver av dem er
+medianen og de to elementene over den ${\ge x}$, til sammen minst ${3 \cdot n/10}$ elementer. Kallene
+på $n/5$ og høyst $7n/10$ elementer får til sammen høyst $9n/10$, så hvert nivå i rekursjonstreet
+koster høyst $9/10$ av nivået over, og alle nivåene til sammen høyst ti ganger rota. Etter delingen
+rundt elementet med rang $k$ holder ${A[1 : k]}$ de $k$ minste i ukjent rekkefølge, og å sortere dem
+koster $\Theta(k \lg k)$ i tillegg. Konstanten i Select er stor, så i praksis er Randomized-Select
+raskest.
+
+</ExamText>
+
 Randomized-Select kan være uheldig med pivotene, og da bruker den $\Theta(n^2)$ tid.
 <Term name="Select" /> velger pivoten slik at den alltid havner nær midten, og bruker $\Theta(n)$ tid
 også i verste tilfelle. Pivoten er medianen av medianer:
@@ -505,6 +549,17 @@ elementer, $\Theta(k \lg k)$.
 
 ## Counting-Sort
 
+<ExamText>
+
+En sorteringsalgoritme er stabil når like verdier står i samme rekkefølge etter sorteringen som før.
+Løkka i linje 6–7 legger sammen tellingene fra venstre, så $C[v]$ blir antall elementer som er
+${\le v}$. Den siste løkka går baklengs, så den siste $v$-en i $A$ får den siste plassen i blokken til
+$v$ i $B$, og hver $v$ som står før den i $A$, havner ett hakk lenger til venstre. Linje 9 bruker
+verdien $A[j]$ som indeks, så Counting-Sort er ikke sammenligningsbasert, og sorteringsgrensen
+gjelder ikke.
+
+</ExamText>
+
 Sorteringsgrensen gjelder bare algoritmer som sammenligner. Er verdiene heltall i et lite område, fra
 0 til $k$, kan du bruke dem som indekser i stedet, og da trenger du ikke sammenligne noe.
 
@@ -601,6 +656,17 @@ blir fortsatt sortert, men ikke stabilt.
 
 ## Radix-Sort
 
+<ExamText>
+
+Radix-Sort sorterer tall med $d$ siffer, hvert fra 0 til $k$, og siffer 1 er det bakerste. Hvert pass
+er typisk Counting-Sort som regner ut tellingene fra ett siffer og flytter hele tallet, så $C$
+trenger bare ${k + 1}$ plasser, og passet tar ${\Theta(n + k)}$ tid. Pass $i$ setter tall med ulikt
+siffer $i$ i riktig rekkefølge, og tall med likt siffer $i$ står i samme rekkefølge som før passet,
+fordi sorteringen er stabil. Før passet var de sortert på de ${i - 1}$ bakerste sifrene. Det siste
+passet bestemmer rekkefølgen, så det fremste sifferet må tas sist.
+
+</ExamText>
+
 Counting-Sort trenger en plass i $C$ for hver mulig verdi. Firesifrede tall gir en $C$ med ti tusen
 plasser, og 32-biters heltall gir over fire milliarder. Radix-Sort sorterer i stedet på ett siffer om
 gangen, og et siffer har bare ti verdier.
@@ -675,6 +741,17 @@ stabiliteten.
 />
 
 ## Bucket-Sort
+
+<ExamText>
+
+Å legge tallene i bøtter er hashing med kjeding, og hashfunksjonen ${\lfloor n \cdot x \rfloor}$
+bevarer rekkefølgen. Alt i bøtte $j$ er derfor mindre enn alt i bøtte ${j + 1}$, og bøttene settes
+etter hverandre uten å flettes. Med $n_j$ elementer i bøtte $j$ er Insertion-Sort kvadratisk i $n_j$,
+og ${E[n_j^2] = 2 - 1/n}$, så Insertion-Sort i alle bøttene koster $O(n)$ i snitt. Bucket-Sort gjør
+ingen tilfeldige valg selv, så $\Theta(n)$ er gjennomsnittlig kjøretid over inputene. Forventet
+kjøretid, som for Randomized-Select, er et snitt over algoritmens egne valg for en fast tabell.
+
+</ExamText>
 
 Skal du sortere 200 eksamensbesvarelser etter etternavn, legger du dem gjerne først i bunker etter
 forbokstav, sorterer hver lille bunke og legger bunkene etter hverandre. Det går fort fordi navnene
@@ -765,6 +842,13 @@ og det koster $\Theta(n^2)$.
 />
 
 ## Under grensen
+
+<ExamText>
+
+Select, Counting-Sort og Radix-Sort er lineære i verste tilfelle, Counting-Sort når ${k = O(n)}$ og
+Radix-Sort når $d$ er konstant og ${k = O(n)}$.
+
+</ExamText>
 
 <Table
   columns={["Algoritme", "Krever", "Kjøretid"]}
