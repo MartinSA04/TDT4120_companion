@@ -68,14 +68,14 @@ const A_MAX = 8;
 const A_DEFAULT = 2;
 const B_VALUES = [2, 3, 4];
 const B_DEFAULT = 2;
-/** d for f(n) = n^d · lg^k n, with its slider text and aria text. */
+/** d for f(n) = n^d · lg^k n, with its slider TeX and aria text. */
 const D_VALUES = [
-  { v: 0, label: "0", aria: "0" },
-  { v: 0.5, label: "1/2", aria: "1/2" },
-  { v: 1, label: "1", aria: "1" },
-  { v: 1.5, label: "3/2", aria: "3/2" },
-  { v: 2, label: "2", aria: "2" },
-  { v: 3, label: "3", aria: "3" },
+  { v: 0, tex: "0", aria: "0" },
+  { v: 0.5, tex: "\\tfrac12", aria: "1/2" },
+  { v: 1, tex: "1", aria: "1" },
+  { v: 1.5, tex: "\\tfrac32", aria: "3/2" },
+  { v: 2, tex: "2", aria: "2" },
+  { v: 3, tex: "3", aria: "3" },
 ];
 const D_DEFAULT = 2; // index: d = 1
 const K_VALUES = [0, 1, 2];
@@ -118,7 +118,18 @@ export function levels(a, b, d, k) {
   return { n, rows };
 }
 
-/** f(n) written out: 1, √n, n, n√n, n², n³, each times lg n or lg² n. */
+/** f(n) in TeX: 1, \sqrt n, n, n\sqrt n, n^2, n^3, each times \lg n or \lg^2 n. */
+function fTex(dIdx, k) {
+  const pow = ["", "\\sqrt n", "n", "n\\sqrt n", "n^2", "n^3"][dIdx];
+  const lg = ["", "\\lg n", "\\lg^2 n"][k];
+  if (!pow && !lg) return "1";
+  return [pow, lg].filter(Boolean).join("\\,");
+}
+
+/** A number in TeX, with a thin space in numbers ≥ 10 000. */
+const numTex = (x) => (x >= 10000 ? String(x).replace(/\B(?=(\d{3})+(?!\d))/g, "\\,") : String(x));
+
+/** f(n) written out for the aria label: 1, √n, n, n√n, n², n³, each times lg n or lg² n. */
 function fText(dIdx, k) {
   const pow = ["", "√n", "n", "n√n", "n²", "n³"][dIdx];
   const lg = ["", "lg n", "lg² n"][k];
@@ -126,7 +137,9 @@ function fText(dIdx, k) {
   return [pow, lg].filter(Boolean).join(" ");
 }
 
-export default function init({ stage, controls, getSize, onResize, signal }) {
+export const usesMath = true;
+
+export default function init({ stage, controls, getSize, onResize, signal, mathLabels, tex }) {
   let a = A_DEFAULT;
   let b = B_DEFAULT;
   let dIdx = D_DEFAULT;
@@ -141,7 +154,9 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
     const label = document.createElement("label");
     label.style.minWidth = SLIDER_MIN;
     label.style.flexBasis = SLIDER_MIN;
-    label.append(`${name} `);
+    const nameEl = document.createElement("span");
+    nameEl.innerHTML = tex(name);
+    label.append(nameEl, " ");
     const out = document.createElement("output");
     const input = document.createElement("input");
     input.type = "range";
@@ -175,7 +190,7 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
       "display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;" +
       "gap:var(--space-2);font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)";
     const tag = document.createElement("span");
-    tag.textContent = name;
+    tag.innerHTML = tex(name);
     const row = document.createElement("span");
     row.style.cssText = "display:flex;flex-wrap:wrap;gap:var(--space-2)";
     const btns = values.map((v) => {
@@ -209,7 +224,7 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
 
   function sync() {
     aS.out.textContent = String(a);
-    dS.out.textContent = D_VALUES[dIdx].label;
+    dS.out.innerHTML = tex(D_VALUES[dIdx].tex);
     dS.input.setAttribute("aria-valuetext", D_VALUES[dIdx].aria);
     bG.sync();
     kG.sync();
@@ -225,14 +240,15 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
     const d = D_VALUES[dIdx].v;
     const { n, rows } = levels(a, b, d, k);
     const total = rows.reduce((s, r) => s + r.cost, 0);
+    mathLabels.clear();
     const rec = `T(n) = ${a === 1 ? "" : a}T(n/${b}) + ${fText(dIdx, k)}`;
+    const recTex = `T(n) = ${a === 1 ? "" : a}T(n/${b}) + ${fTex(dIdx, k)}`;
 
     // Type sizes in px, read from the root so the layout follows the reader's
-    // text size. IBM Plex Mono advances 0.6 em per glyph.
+    // text size.
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const fsSm = 0.84 * rem;
     const fsXs = 0.72 * rem;
-    const textW = (s, fs) => [...s].length * 0.6 * fs;
 
     const PAD_X = 10;
     const PAD_T = 10;
@@ -272,8 +288,12 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
         `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" ` +
         `style="font-family:var(--font-mono);${style}">${esc(str)}</text>`);
 
-    text(x0, recBase, rec, "fill:var(--fg);font-size:var(--text-sm);font-weight:600");
-    text(x0, rootBase, `rota, n = ${num(n)}`, "fill:var(--muted);font-size:var(--text-xs)");
+    mathLabels.add(x0, recBase - fsSm * 0.32, recTex, { anchor: "start", size: fsSm * 1.05 });
+    mathLabels.add(x0, rootBase - fsXs * 0.32, `\\text{rota, }n = ${numTex(n)}`, {
+      anchor: "start",
+      size: fsXs,
+      color: "var(--muted)",
+    });
     text(x0, leafBase, "løvnoder", "fill:var(--muted);font-size:var(--text-xs)");
 
     // Every edge sits on the device-pixel grid, so the lines stay crisp and
@@ -312,9 +332,9 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
           svg += `<path d="${p}" style="fill:${INK}"/>`;
         }
         // The row's label: how many calls and what each one costs.
-        const plateH = fsXs + 4;
+        const plateH = fsXs * 1.35 + 4;
         if (hh >= plateH + 2) {
-          const str = i < L ? `${num(r.calls)} × f(${num(r.size)})` : `${num(r.calls)} × T(1)`;
+          const str = i < L ? `${numTex(r.calls)} \\times f(${numTex(r.size)})` : `${numTex(r.calls)} \\times T(1)`;
           labels.push({ str, y: (yT + yB) / 2, plateH });
         }
       }
@@ -323,11 +343,11 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
 
     // Labels last, on a plate of the stage's ground, so no border crosses them.
     for (const lb of labels) {
-      const tw = textW(lb.str, fsXs);
+      const tw = mathLabels.width(lb.str, fsXs);
       svg +=
         `<rect x="${(x0 + 4).toFixed(1)}" y="${(lb.y - lb.plateH / 2).toFixed(1)}" width="${(tw + 8).toFixed(1)}" height="${lb.plateH.toFixed(1)}" rx="3" ` +
         `style="fill:var(--bg-elevated)"/>`;
-      text(x0 + 8, lb.y + fsXs * 0.35, lb.str, "fill:var(--fg);font-size:var(--text-xs)");
+      mathLabels.add(x0 + 8, lb.y, lb.str, { anchor: "start", size: fsXs });
     }
 
     stage.setAttribute(

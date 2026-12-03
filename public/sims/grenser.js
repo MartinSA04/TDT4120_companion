@@ -45,9 +45,15 @@
  *   g = n³: f ≤ 0,02n³ fails 1..77 and holds from 78; f ≥ 0,05n³ holds 1..32
  *           and fails from 33; f ≥ 0,01n³ fails from 153.
  *
+ * Math (the names of g, the bounds and the constants, the curve names, n₀ and
+ * the verdict) is set with KaTeX through api.mathLabels (`usesMath`); plain
+ * tick numbers stay SVG text.
+ *
  * Contract: default-export init(api); host="dom", so api = { stage, controls,
- * getSize, onResize, signal }.
+ * getSize, onResize, signal, mathLabels, tex }.
  */
+
+export const usesMath = true;
 
 /** Right end of the n axis. Wide enough that f ≤ 1,6n² visibly starts to hold (n = 34). */
 const N = 40;
@@ -60,14 +66,14 @@ const f = (n) => twoF(n) / 2;
 
 const G = {
   n: { label: "n", aria: "g(n) = n", deg: 1 },
-  n2: { label: "n²", aria: "g(n) = n i andre", deg: 2 },
-  n3: { label: "n³", aria: "g(n) = n i tredje", deg: 3 },
+  n2: { label: "n^2", aria: "g(n) = n i andre", deg: 2 },
+  n3: { label: "n^3", aria: "g(n) = n i tredje", deg: 3 },
 };
 
 const BOUNDS = {
   O: { label: "O", aria: "Store O, øvre grense", lower: false, upper: true },
-  Omega: { label: "Ω", aria: "Omega, nedre grense", lower: true, upper: false },
-  Theta: { label: "Θ", aria: "Theta, øvre og nedre grense", lower: true, upper: true },
+  Omega: { label: "\\Omega", aria: "Omega, nedre grense", lower: true, upper: false },
+  Theta: { label: "\\Theta", aria: "Theta, øvre og nedre grense", lower: true, upper: true },
 };
 
 /** Constant slider: position 0..400, c = 10^(p/100 − 2), so 0,01 … 100. */
@@ -96,8 +102,8 @@ function fmtC(m) {
   return s.replace(".", ",");
 }
 
-/** The bound's name as drawn on its curve: «2n²», «0,05n³», «1·n». */
-const boundText = (m, g) => (m === 1000 ? `1·${g.label}` : `${fmtC(m)}${g.label}`);
+/** The bound's name as drawn on its curve, in TeX: «2n^2», «0{,}05n^3», «1\cdot n». */
+const boundText = (m, g) => (m === 1000 ? `1\\cdot ${g.label}` : `${fmtC(m).replace(",", "{,}")}${g.label}`);
 
 /** Does f(n) ≤ c·g(n) (upper) or f(n) ≥ c·g(n) (lower) hold at integer n? */
 function holds(n, deg, m, upper) {
@@ -127,7 +133,7 @@ function firstFailure(conds, deg, n0) {
   return null;
 }
 
-export default function init({ stage, controls, getSize, onResize, signal }) {
+export default function init({ stage, controls, getSize, onResize, signal, mathLabels, tex }) {
   let gKey = "n2";
   let boundKey = "Theta";
   let pLow = posOf(1); // c₁ = 1
@@ -146,7 +152,8 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
       "display:flex;flex-direction:column;gap:var(--space-2);font-family:var(--font-mono);" +
       "font-size:var(--text-xs);color:var(--muted)";
     const tag = document.createElement("span");
-    tag.textContent = text;
+    if (text === "g(n)") tag.innerHTML = tex("g(n)");
+    else tag.textContent = text;
     const row = document.createElement("span");
     row.style.cssText = "display:flex;gap:var(--space-2)";
     const btns = {};
@@ -154,7 +161,7 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "sim-btn";
-      b.textContent = entries[k].label;
+      b.innerHTML = tex(entries[k].label);
       b.setAttribute("aria-label", entries[k].aria);
       b.setAttribute("aria-pressed", String(k === current));
       b.addEventListener(
@@ -202,7 +209,7 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
   const lowS = slider({ min: 0, max: P_MAX, value: pLow, onInput: (p) => (pLow = p) });
   const upS = slider({ min: 0, max: P_MAX, value: pUp, onInput: (p) => (pUp = p) });
   const n0S = slider({ min: 1, max: N, value: n0, onInput: (v) => (n0 = v) });
-  n0S.name.textContent = "n₀";
+  n0S.name.innerHTML = tex("n_0");
   n0S.input.setAttribute("aria-label", "n₀, der grensen må begynne å holde");
 
   // The two button groups share one row when there is room (they do at 390 px).
@@ -219,8 +226,8 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
     lowS.el.style.display = b.lower ? "" : "none";
     upS.el.style.display = b.upper ? "" : "none";
     const both = b.lower && b.upper;
-    lowS.name.textContent = both ? "c₁" : "c";
-    upS.name.textContent = both ? "c₂" : "c";
+    lowS.name.innerHTML = tex(both ? "c_1" : "c");
+    upS.name.innerHTML = tex(both ? "c_2" : "c");
     lowS.input.setAttribute("aria-label", "Konstanten i den nedre grensen");
     upS.input.setAttribute("aria-label", "Konstanten i den øvre grensen");
     lowS.out.textContent = fmtC(milliOf(pLow));
@@ -235,8 +242,13 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
     `<text x="${P(x)}" y="${P(y)}" text-anchor="${anchor}" ` +
     `style="fill:${color};${MONO};paint-order:stroke;stroke:var(--canvas-bg);stroke-width:3px;stroke-linejoin:round${extra}">${s}</text>`;
 
+  // A label set with KaTeX, centred on y (the SVG labels sit on a baseline).
+  const math = (x, y, s, { anchor = "start", color = "var(--muted)", size = 13 } = {}) =>
+    mathLabels.add(x, y, s, { anchor, color, size, halo: true });
+
   function render() {
     const { w, h } = getSize();
+    mathLabels.clear();
     const g = G[gKey];
     const b = BOUNDS[boundKey];
     const mLow = milliOf(pLow);
@@ -274,7 +286,7 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
     // n₀: a vertical line from the axis to the top, named under the axis.
     svg +=
       `<path d="M ${P(xOf(n0))} ${P(yTop)} V ${P(yAxis + 4)}" stroke="var(--fg)" stroke-width="1.5"/>`;
-    svg += text(xOf(n0), yAxis + 17, "n₀", { anchor: "middle", color: "var(--fg)" });
+    math(xOf(n0), yAxis + 13, "n_0", { anchor: "middle", color: "var(--fg)" });
 
     const labelsRight = [];
     const labelsTop = [];
@@ -288,6 +300,7 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
     // f(n), the thing being bounded.
     svg += `<polyline points="${curve(f, N)}" fill="none" stroke="var(--fg)" stroke-width="3" stroke-linejoin="round"/>`;
     labelsRight.push({ y: yOf(f(N)), s: "f(n)", color: "var(--fg)" });
+    // Two names closer than GAP are pushed apart below; the KaTeX names are a little taller.
 
     // Bounds, dashed, clipped where they leave the top of the plot. Drawn over f,
     // so a bound that runs along f (1,6n²) still shows.
@@ -321,11 +334,11 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
         `<path d="M ${P(xOf(t))} ${P(yAxis)} v 4" stroke="var(--border-strong)" stroke-width="1"/>` +
         text(xOf(t), yAxis + 17, String(t), { anchor: "middle", color: "var(--faint)" });
     }
-    svg += text(x1 + 14, yAxis + 17, "n", { color: "var(--muted)" });
+    math(x1 + 14, yAxis + 13, "n", { color: "var(--muted)" });
 
     // Names at the right end, pushed apart so they never overlap.
     labelsRight.sort((a, c) => a.y - c.y);
-    const GAP = 13;
+    const GAP = 16;
     for (let i = 0; i < labelsRight.length; i++) {
       labelsRight[i].y = Math.min(yAxis - 2, Math.max(yTop + 8, labelsRight[i].y));
       if (i > 0 && labelsRight[i].y - labelsRight[i - 1].y < GAP) labelsRight[i].y = labelsRight[i - 1].y + GAP;
@@ -334,16 +347,15 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
       const lim = i === labelsRight.length - 1 ? yAxis - 2 : labelsRight[i + 1].y - GAP;
       if (labelsRight[i].y > lim) labelsRight[i].y = lim;
     }
-    for (const l of labelsRight) svg += text(x1 + 6, l.y + 4, l.s, { color: l.color });
+    for (const l of labelsRight) math(x1 + 6, l.y, l.s, { color: l.color });
 
     // Names where a bound leaves the top. The upper bound's name goes to its left,
     // which is above it and so above every other curve; the lower bound's name to
     // its right, below it, where the upper bound has already left the plot. Each
     // is placed clear of its own curve over the whole height of the text.
-    const charW = 7;
     const placed = [];
     for (const l of labelsTop) {
-      const wTxt = l.s.length * charW;
+      const wTxt = mathLabels.width(l.s, 13);
       const y = yTop + 13;
       const xLeft = l.xAt(y + 3) - 5; // right end of the text when it sits left
       const xRight = l.xAt(y - 10) + 5; // left end of the text when it sits right
@@ -354,18 +366,12 @@ export default function init({ stage, controls, getSize, onResize, signal }) {
       let yy = y;
       for (const q of placed) if (bx < q.bx + q.w && q.bx < bx + wTxt && Math.abs(yy - q.y) < GAP) yy = q.y + GAP;
       placed.push({ bx, w: wTxt, y: yy });
-      svg += text(left ? xLeft : xRight, yy, l.s, { anchor: left ? "end" : "start", color: "var(--violet)" });
+      math(left ? xLeft : xRight, yy - 4, l.s, { anchor: left ? "end" : "start", color: "var(--violet)" });
     }
 
     // Verdict, top left, above the plot.
-    let verdict;
-    if (fail === null) verdict = text(x0, 17, "holder for alle n ≥ n₀", { color: "var(--green)", extra: ";font-size:var(--text-sm);font-weight:600" });
-    else
-      verdict = text(x0, 17, `brytes ved n = ${fail}${fail > N ? " →" : ""}`, {
-        color: "var(--red)",
-        extra: ";font-size:var(--text-sm);font-weight:600",
-      });
-    svg += verdict;
+    if (fail === null) math(x0, 13, "\\text{holder for alle }n \\ge n_0", { color: "var(--green)", size: 15 });
+    else math(x0, 13, `\\text{brytes ved }n = ${fail}${fail > N ? "\;\\rightarrow" : ""}`, { color: "var(--red)", size: 15 });
 
     stage.innerHTML =
       `<svg width="100%" height="100%" viewBox="0 0 ${w.toFixed(0)} ${h.toFixed(0)}" ` +
